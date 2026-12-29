@@ -151,7 +151,7 @@
   .pane-title{font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-tertiary);}
   .pane-hint{font-size:10px; color:var(--text-tertiary); margin-left:auto;}
   .pane-duration{font-family:var(--mono); font-size:10px; color:var(--text-tertiary); margin-left:auto;}
-  .pane-frame-wrap{flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center;}
+  .pane-frame-wrap{container-type:size; flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center;}
   .pane-controls{display:flex; align-items:center; gap:8px; flex:0 0 auto; margin-top:10px; flex-wrap:wrap;}
   .safe-zone-btn{flex:0 0 auto; padding:6px 11px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-panel-2); color:var(--text-secondary); font-family:var(--mono); font-size:10px; letter-spacing:.04em; text-transform:uppercase; transition:all .15s ease;}
   .safe-zone-btn:hover{border-color:#8a8c92; color:var(--text-primary);}
@@ -167,7 +167,7 @@
   .version-meta{font-family:var(--mono); font-size:9.5px; color:var(--text-tertiary); margin-left:auto; text-transform:uppercase; letter-spacing:.03em; white-space:nowrap;}
   .playback-controls{display:flex; align-items:center; gap:6px; flex:0 0 auto;}
 
-  .viewer-frame{position:relative; height:100%; width:auto; max-width:100%; aspect-ratio:16/9; background:#0d0e10; border-radius:2px; overflow:hidden; box-shadow:0 0 0 1px var(--border-soft);}
+  .viewer-frame{position:relative; width:min(100cqw, calc(100cqh * var(--ar, 1.7778))); height:auto; aspect-ratio:16/9; background:#0d0e10; border-radius:2px; overflow:hidden; box-shadow:0 0 0 1px var(--border-soft);}
   .viewer-media{position:absolute; inset:0; background-size:180% 180%; background-position:50% 50%;}
   .viewer-media.playing{transition:background-position .05s linear;}
   .viewer-media-video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; background:#000;}
@@ -190,7 +190,7 @@
   .title-safe-overlay svg{display:block; width:100%; height:100%;}
   .safe-label{position:absolute; top:6px; left:6px; font-family:var(--mono); font-size:8px; letter-spacing:.09em; color:var(--accent); text-transform:uppercase; text-shadow:0 1px 3px rgba(0,0,0,.8);}
 
-  .seq-frame{position:relative; height:100%; width:auto; max-width:100%; aspect-ratio:16/9; border-radius:2px; overflow:hidden; box-shadow:0 0 0 1px var(--border-soft); background-color:#0d0e10;}
+  .seq-frame{position:relative; width:min(100cqw, calc(100cqh * var(--ar, 1.7778))); height:auto; aspect-ratio:16/9; border-radius:2px; overflow:hidden; box-shadow:0 0 0 1px var(--border-soft); background-color:#0d0e10;}
   .seq-frame-media{position:absolute; inset:0; background-size:cover; background-position:center;}
 
   .top-panel-resize{height:9px; flex:0 0 auto; cursor:ns-resize; position:relative;}
@@ -455,6 +455,45 @@
   #elBadge{font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:3px 8px; border-radius:10px; border:1px solid var(--border); color:var(--text-tertiary);}
   #elBadge.on{color:#59d98e; border-color:#59d98e;}
 
+  .workspace-pick{display:flex; align-items:center; gap:8px; margin-right:auto; margin-left:18px; font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-tertiary);}
+  .workspace-pick select{padding:4px 8px; border:1px solid var(--border); border-radius:5px; background:var(--bg-panel-2); color:var(--text-primary); font-family:var(--body); font-size:12px;}
+  .mini-group{display:flex; gap:6px;}
+  .lock-btn[aria-pressed="true"]{border-color:var(--accent); background:var(--accent); color:#fff;}
+  .asset-note button{color:var(--accent); font-size:11px; text-decoration:underline; padding:0 2px; background:none; border:none;}
+  .shots-strip-label{background:none; border-top:none; border-left:none; border-bottom:none; cursor:pointer; align-self:stretch;}
+  .shots-strip-label:hover{color:var(--text-primary);}
+  .shots-strip .export-storyboard-btn + .export-storyboard-btn, #exportStoryboardBtn{margin-left:0;}
+  .shots-strip.thin{padding-top:3px; padding-bottom:3px;}
+  .shots-strip.thin .shot-chip{padding:3px 14px 3px 16px; gap:7px;}
+  .shots-strip.thin .shot-grip, .shots-strip.thin .shot-sub, .shots-strip.thin .vid-badge{display:none;}
+  .shots-strip.thin .shot-thumb{width:30px; height:18px;}
+  .shots-strip.thin .chip-status-dot{top:50%; left:5px; margin-top:-3px;}
+  .shots-strip.thin .overflow-btn{width:18px; height:18px; font-size:11px;}
+  .shots-strip.thin .add-shot, .shots-strip.thin .export-storyboard-btn{padding:3px 10px;}
+  .pane.full{position:fixed; inset:0; z-index:50; background:var(--bg-base); height:auto !important;}
+  .pane.full .pane-frame-wrap{height:auto; flex:1 1 auto;}
+  .big-view{position:fixed; inset:0; z-index:80; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; background:rgba(6,7,8,.92);}
+  .big-view img{max-width:100%; max-height:calc(100% - 54px); object-fit:contain; border-radius:4px;}
+  .big-view .btn-secondary{color:#fff;}
+  .expr-thumb.empty-board{display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--text-tertiary); aspect-ratio:16/9;}
+  .expr-cell .pick-no{color:var(--accent); font-weight:700;}
+  /* Image generation: viewer on the left half, prompts then presets on the right, shots along the bottom */
+  .image-mode .program-pane, .image-mode .audio-mixer, .image-mode .top-panel-resize, .image-mode .for-video, .image-mode #generateVideoBtn,
+  .image-mode #animDirectionSection, .image-mode #animDirectionHint, .image-mode .source-pane .timeline-scroll, .image-mode .source-pane .zoom-controls{display:none !important;}
+  .image-mode .shots-strip{border-top:1px solid var(--border); border-bottom:none;}
+  .in-project.image-work .el-toast, .in-project.image-work #elToast{top:46px; bottom:auto;}
+  @media (min-width:761px){
+    .workspace-screen.image-mode{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; overflow:hidden;}
+    .image-mode .top-panel{grid-column:1; grid-row:1 / 3; min-height:0; border-right:1px solid var(--border); border-bottom:none;}
+    .image-mode .top-panel-body{flex:1 1 auto; height:auto !important;}
+    .image-mode .source-pane{border-right:none;}
+    .image-mode .workspace{grid-column:2; grid-row:1; display:block; overflow-y:auto; min-height:0;}
+    .image-mode .workspace .col{display:block; border-right:none;}
+    .image-mode .workspace .col-body{overflow:visible;}
+    .image-mode .master-bar{grid-column:2; grid-row:2; position:static;}
+    .image-mode .shots-strip{grid-column:1 / 3; grid-row:3; min-width:0;}
+  }
+
   /* ---------- Small screens ---------- */
   @media (max-height:860px){
     .topbar{height:34px;}
@@ -495,6 +534,15 @@
     .generate-btn{padding:10px 12px; font-size:11px; gap:6px;}
     .generate-group{gap:6px;}
     .master-left > *{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .workspace-screen.image-mode .workspace{order:1;}
+    .workspace-screen.image-mode .shots-strip{order:2;}
+    .workspace-screen.image-mode .master-bar{order:3;}
+    .workspace-pick{margin-left:0; min-width:0;}
+    .workspace-pick span{display:none;}
+    .workspace-pick select{width:100%; min-width:0; padding:4px 4px; font-size:12px !important;}
+    .in-project #elBadge{width:12px; height:12px; padding:0; flex:0 0 auto; font-size:0;}
+    .in-project #elBadge.on{background:#59d98e;}
+    .in-project .wordmark{display:none;}
     .modal-overlay{padding:12px;}
     .modal-panel{width:min(380px, 100%); padding:16px;}
     .expr-modal-panel{width:100%;}
@@ -517,6 +565,9 @@
       <span class="mark">DRAGON</span>
       <span class="sub">studio</span>
     </div>
+    <label class="workspace-pick" id="workspacePick" style="display:none"><span>Workspace</span>
+      <select id="workspaceSelect"><option value="edit">Editing</option><option value="image">Image generation</option></select>
+    </label>
     <div class="topbar-right-group">
       <button class="icon-btn" id="themeToggle" title="Switch to light mode">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -604,6 +655,7 @@
               <button class="zoom-btn" id="vZoomInBtn" title="Zoom in">+</button>
             </div>
             <div class="playback-controls">
+              <button class="icon-btn full-btn" data-pane=".source-pane" title="Full screen"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
               <button class="icon-btn" id="loopBtn" title="Loop"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></button>
               <button class="icon-btn" id="playBtn" title="Play"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8V4z"/></svg></button>
             </div>
@@ -643,6 +695,7 @@
               <button class="zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
             </div>
             <div class="playback-controls">
+              <button class="icon-btn full-btn" data-pane=".program-pane" title="Full screen"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>
               <button class="icon-btn" id="seqLoopBtn" title="Loop"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></button>
               <button class="icon-btn" id="seqPlayBtn" title="Play"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8V4z"/></svg></button>
             </div>
@@ -659,7 +712,8 @@
     </div>
 
     <div class="shots-strip" id="shotsStrip">
-      <div class="shots-strip-label">Shots</div>
+      <button class="shots-strip-label" id="stripThin" aria-pressed="false" title="Make the shots strip thinner or taller">Shots <span class="chevron">▾</span></button>
+      <button class="export-storyboard-btn" id="boardsBtn" style="display:none" title="Bring in storyboard pictures and their prompts from Dragon World">From storyboard</button>
       <button class="export-storyboard-btn" id="exportStoryboardBtn" title="Export first/final frames as a storyboard PDF">Export Storyboard</button>
     </div>
 
@@ -705,10 +759,14 @@
           <textarea id="promptInput" placeholder="e.g. Product hero rotates slowly under soft key light, reflections trailing across a glossy studio floor."></textarea>
           <div class="char-count-row">
             <span class="char-count"><span id="charCount">0</span> characters</span>
-            <button class="enrich-mini" id="enrichPromptBtn" title="Enrich prompt">
+            <span class="mini-group"><button class="enrich-mini" id="enrichPromptBtn" title="Enrich prompt">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6L12 2z"/><path d="M19 15l.9 2.6L22 18.5l-2.1.9L19 22l-.9-2.6L16 18.5l2.1-.9L19 15z"/></svg>
             </button>
+            <button class="enrich-mini lock-btn" id="lockBtn" aria-pressed="false" title="Lock this image: the next Generate Image changes it instead of making a new one"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></button></span>
           </div>
+
+          <div class="asset-note" id="lockNote"></div>
+          <div class="asset-note" id="boardNote"></div>
 
           <div class="final-frame-section" id="finalFrameSection" style="display:none;">
             <label class="same-photocraft-check" for="samePhotocraftCheck">
@@ -719,9 +777,10 @@
             <textarea id="finalPromptInput" placeholder="e.g. Camera settles on the finished product centred in frame, warm afterglow lighting."></textarea>
             <div class="char-count-row">
               <span class="char-count"><span id="finalCharCount">0</span> characters</span>
-              <button class="enrich-mini" id="enrichFinalPromptBtn" title="Enrich prompt">
+              <span class="mini-group"><button class="enrich-mini" id="enrichFinalPromptBtn" title="Enrich prompt">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6L12 2z"/><path d="M19 15l.9 2.6L22 18.5l-2.1.9L19 22l-.9-2.6L16 18.5l2.1-.9L19 15z"/></svg>
               </button>
+            <button class="enrich-mini lock-btn" id="lockFinalBtn" aria-pressed="false" title="Lock this image: the next Generate Image changes it instead of making a new one"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></button></span>
             </div>
           </div>
 
@@ -791,7 +850,7 @@
                 <span class="field-label">Camera angle</span>
                 <div class="select-wrap"><select class="preset-select" id="camSelect"></select></div>
               </div>
-              <div class="preset-section">
+              <div class="preset-section for-video">
                 <span class="field-label">Camera movement</span>
                 <div class="select-wrap"><select class="preset-select" id="moveSelect"></select></div>
               </div>
@@ -812,7 +871,7 @@
                 </div>
               </div>
             </div>
-            <div class="preset-row">
+            <div class="preset-row for-video">
               <div class="preset-section">
                 <span class="field-label">Duration</span>
                 <div class="select-wrap"><select class="preset-select" id="durSelect"></select></div>
@@ -938,6 +997,19 @@
     </div>
   </div>
 
+  <!-- ============ LARGE PICTURE ============ -->
+  <div class="big-view" id="bigView" role="dialog" aria-label="Large picture"><img id="bigImg" alt=""><button class="btn-secondary" id="bigClose">Close</button></div>
+
+  <!-- ============ STORYBOARDS ============ -->
+  <div class="modal-overlay" id="boardModalOverlay">
+    <div class="modal-panel expr-modal-panel">
+      <h2>Storyboards from Dragon World</h2>
+      <div class="expr-modal-sub">Tap frames in the order you want them. Each becomes a shot with its picture, prompt and characters.</div>
+      <div class="expr-grid past-grid" id="boardGrid"></div>
+      <div class="modal-actions"><button class="btn-secondary" id="boardClose">Cancel</button><button class="btn-primary" id="boardAdd" disabled>Add shots</button></div>
+    </div>
+  </div>
+
   <!-- ============ PAST IMAGES AND VIDEOS ============ -->
   <div class="modal-overlay" id="pastModalOverlay">
     <div class="modal-panel expr-modal-panel">
@@ -956,6 +1028,7 @@
         <div class="expr-modal-sub">One look for this shot. Its description is added to every image and video you generate.</div>
         <div class="expr-grid" id="lookGrid"></div>
         <div class="modal-actions">
+          <button class="btn-secondary" id="lookBigList">View larger</button>
           <button class="btn-secondary" id="lookEditBtn">Edit this look</button>
           <button class="btn-secondary" id="lookModalClose">Done</button>
         </div>
@@ -971,6 +1044,7 @@
           <div>
             <div class="look-preview" id="lookPreview"></div>
             <button class="btn-secondary" id="lookGenBtn" style="width:100%; margin-top:8px;">Generate image</button>
+            <button class="btn-secondary" id="lookBig" style="width:100%; margin-top:8px;">View larger</button>
             <div class="look-note" id="lookNote"></div>
           </div>
         </div>
@@ -1162,13 +1236,50 @@
 
   function showScreen(name){
     $('#homeScreen').style.display = name === 'home' ? 'flex' : 'none';
-    $('#workspaceScreen').style.display = name === 'workspace' ? 'flex' : 'none';
+    $('#workspaceScreen').style.display = name === 'workspace' ? '' : 'none';
     $('#homeBtn').disabled = name === 'home';
+    $('#workspacePick').style.display = name === 'workspace' ? '' : 'none'; document.body.classList.toggle('in-project', name === 'workspace');
+    leaveFull();
   }
   function showHome(){ activeProjectId = null; resetViewerPlayback(); resetSequencePlayback(); showShotPanel(); showScreen('home'); renderHome(); }
   function openProject(id){ activeProjectId = id; resetViewerPlayback(); resetSequencePlayback(); showShotPanel(); showScreen('workspace'); renderAll(); }
 
   $('#homeBtn').addEventListener('click', showHome);
+  const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } };
+  function setWorkspace(w){
+    const image = w === 'image';
+    $('#workspaceSelect').value = image ? 'image' : 'edit'; $('#workspaceScreen').classList.toggle('image-mode', image); document.body.classList.toggle('image-work', image); keep('dragonStudioWorkspace', w);
+    leaveFull();
+    if (currentProject()) { if (image) { showShotPanel(); resetSequencePlayback(); } renderAll(); }
+  }
+  $('#workspaceSelect').addEventListener('change', (e) => setWorkspace(e.target.value));
+  // Full screen: the pane covers the page, and the page covers the screen where the browser allows it.
+  function leaveFull(){
+    const was = document.querySelector('.pane.full'); if (!was) return;
+    was.classList.remove('full'); $$('.full-btn').forEach(b => { b.classList.remove('active'); b.title = 'Full screen'; });
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    renderAll();
+  }
+  $$('.full-btn').forEach(b => b.addEventListener('click', () => {
+    const pane = $(b.dataset.pane); if (pane.classList.contains('full')) { leaveFull(); return; }
+    pane.classList.add('full'); b.classList.add('active'); b.title = 'Leave full screen';
+    const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    renderAll();
+  }));
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) leaveFull(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#bigView').style.display === 'flex') $('#bigView').style.display = 'none'; else leaveFull(); } });
+  function setThin(on){ $('#shotsStrip').classList.toggle('thin', on); $('#stripThin').setAttribute('aria-pressed', on ? 'true' : 'false'); $('#stripThin .chevron').textContent = on ? '▸' : '▾'; }
+  $('#stripThin').addEventListener('click', () => { const on = !$('#shotsStrip').classList.contains('thin'); setThin(on); keep('dragonStudioThinShots', on ? '1' : '0'); });
+  setThin(keep('dragonStudioThinShots') === '1');
+  $('#bigClose').addEventListener('click', () => { $('#bigView').style.display = 'none'; });
+  $('#bigView').addEventListener('click', (e) => { if (e.target.id === 'bigView') e.target.style.display = 'none'; });
+  // Shows the small copy at once, then the full picture from the server.
+  async function showBig(thumb, path){
+    const img = $('#bigImg'); img.src = thumb; img.dataset.path = path || ''; $('#bigView').style.display = 'flex';
+    if (!path || !SA) return;
+    try { const {url} = await studio({action:'sign', path}); const full = new Image(); full.src = url; await full.decode(); if (img.dataset.path === path) img.src = url; }
+    catch (e) { toast('Only the small copy could be shown: ' + (e && e.message || e)); }
+  }
 
   const SUN_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   const MOON_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
@@ -1243,6 +1354,7 @@
         const sh = getActive(); if (!sh) return;
         sh.assets = sh.assets || [];
         const i = sh.assets.indexOf(ex.id);
+        sh.own = true; // chosen by hand, so not replaced when moving between shots
         if (i >= 0) sh.assets.splice(i, 1); else sh.assets.push(ex.id);
         renderExpressionPicker(); renderExprGrid();
       });
@@ -1270,6 +1382,7 @@
     pendingExprThumb = null;
     $('#exprUploadPreview').style.backgroundImage = '';
   }
+  $('#exprPickerBtn').addEventListener('click', loadPublished);
   $('#exprPickerBtn').addEventListener('click', openExprModal);
   $('#exprModalClose').addEventListener('click', closeExprModal);
   $('#exprModalOverlay').addEventListener('click', (e) => { if (e.target.id === 'exprModalOverlay') closeExprModal(); });
@@ -1307,11 +1420,43 @@
     const picked = ((shot && shot.assets) || []).map(exprById).filter(Boolean);
     $('#exprPickerThumb').style.backgroundImage = picked.length ? `url(${picked[0].thumb})` : 'none';
     $('#exprPickerLabel').textContent = !picked.length ? 'None selected' : picked.length === 1 ? picked[0].name : picked.length + ' selected: ' + picked.map(p => p.name).join(', ');
-    const plain = picked.filter(a => a.kind === 'character' && !a.sheet), sheets = picked.filter(a => a.sheet).length;
+    const plain = picked.filter(a => a.kind === 'character' && !a.sheet && !a.pub), sheets = picked.filter(a => a.sheet).length, pubs = picked.filter(a => a.pub).length;
     $('#assetNote').textContent = [sheets && (sheets === 1 ? 'Its character sheet is sent.' : sheets + ' character sheets are sent.').replace('Its', picked.length > 1 ? 'One' : 'Its'),
       plain.length && 'No character sheet yet for ' + plain.map(a => a.name).join(', ') + ', so ' + (plain.length > 1 ? 'their front covers are' : 'its front cover is') + ' sent.',
+      pubs && (pubs === 1 ? 'Published pictures and prompt are sent for ' + picked.find(a => a.pub).name + '.' : 'Published pictures and prompts are sent for ' + pubs + ' assets.'),
       refsOf(shot).length < picked.length && 'Some assets are sent as names only.'].filter(Boolean).join(' ');
   }
+
+  /* ================= STORYBOARDS FROM DRAGON WORLD ================= */
+  let boardPicks = [];
+  function renderBoards(){
+    const grid = $('#boardGrid'); grid.textContent = boards.length ? '' : 'The storyboards are not loaded. Check the connection to the server.'; let story = '';
+    boards.forEach(b => {
+      if (b.story !== story) { story = b.story; const h = document.createElement('div'); h.textContent = story; h.style.cssText = 'grid-column:1/-1; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim,#9a9ca3); margin-top:8px;'; grid.appendChild(h); }
+      const at = boardPicks.indexOf(b.id), c = document.createElement('button'), n = document.createElement('span'); let m;
+      c.className = 'expr-cell' + (at >= 0 ? ' active' : ''); c.title = b.prompt; c.setAttribute('aria-pressed', at >= 0 ? 'true' : 'false'); n.className = 'expr-name';
+      if (b.img) { m = document.createElement('img'); m.src = b.img; m.alt = ''; } else { m = document.createElement('div'); m.className = 'expr-thumb empty-board'; m.textContent = 'Prompt only'; }
+      if (at >= 0) { const no = document.createElement('span'); no.className = 'pick-no'; no.textContent = (at + 1) + '. '; n.append(no); }
+      n.append(b.title); c.append(m, n); grid.appendChild(c);
+      c.addEventListener('click', () => { const i = boardPicks.indexOf(b.id); if (i >= 0) boardPicks.splice(i, 1); else boardPicks.push(b.id); const y = grid.scrollTop; renderBoards(); grid.scrollTop = y; });
+    });
+    $('#boardAdd').disabled = !boardPicks.length; $('#boardAdd').textContent = boardPicks.length > 1 ? 'Add ' + boardPicks.length + ' shots' : 'Add shot';
+  }
+  function addBoards(){
+    const proj = currentProject(); let first = null;
+    boardPicks.map(boardById).filter(Boolean).forEach(b => {
+      proj.shotCounter++;
+      const shot = freshShot(proj.shotCounter, {name: b.title.slice(0, 40), board: b.id, prompt: b.prompt, negative: b.negative, camera: b.camera, animationDirection: b.motion, assets: b.assets.filter(exprById)}, proj.aspect);
+      if (b.img) { shot.versions.push({mode:'image', aspect:'16:9', duration: shot.duration, gradient: 'url(' + b.img + ')', remote: {board: b.id}, snapshot: settingsOf(shot, shot.prompt)}); shot.activeVersion = 0; }
+      proj.shots.push(shot); first = first || shot;
+    });
+    $('#boardModalOverlay').style.display = 'none'; const n = boardPicks.length; boardPicks = []; if (first) selectShot(first.id);
+    toast(n > 1 ? n + ' shots added from the storyboard.' : 'Shot added from the storyboard.');
+  }
+  $('#boardsBtn').addEventListener('click', async () => { boardPicks = []; $('#boardGrid').textContent = 'Loading…'; $('#boardModalOverlay').style.display = 'flex'; await coversReady; await boardsReady; renderBoards(); });
+  $('#boardClose').addEventListener('click', () => { $('#boardModalOverlay').style.display = 'none'; });
+  $('#boardModalOverlay').addEventListener('click', (e) => { if (e.target.id === 'boardModalOverlay') e.target.style.display = 'none'; });
+  $('#boardAdd').addEventListener('click', addBoards);
 
   /* ================= PAST IMAGES AND VIDEOS ================= */
   async function showPast(){
@@ -1333,10 +1478,10 @@
       const blob = await fetchBlob(f.url); let gradient, videoUrl;
       if (f.kind === 'video') { videoUrl = URL.createObjectURL(blob); const d = await new Promise(res => captureVideoFrame(videoUrl, 0, x => res(x))); gradient = d ? 'url(' + d + ')' : GRADIENTS[0]; }
       else gradient = 'url(' + await blobToDataURL(blob) + ')';
-      const v = {mode: f.kind, aspect: f.aspect || shot.aspect, duration: f.seconds || shot.duration, gradient, videoUrl, remote: {resultUrl: f.url, flowUrl: null, prompt: f.prompt, path: f.path, jobId: f.id}};
+      const v = {mode: f.kind, aspect: f.aspect || shot.aspect, duration: f.seconds || shot.duration, gradient, videoUrl, remote: {resultUrl: f.url, flowUrl: null, prompt: f.prompt, path: f.path, jobId: f.id}, snapshot: f.settings || undefined};
       if (final) { shot.finalVersions.push(v); shot.finalActiveVersion = shot.finalVersions.length - 1; }
       else { shot.versions.push(v); shot.activeVersion = shot.versions.length - 1; }
-      $('#pastModalOverlay').style.display = 'none'; resetViewerPlayback(); renderAll(); toast('Added to ' + shot.name + ' as a new version.');
+      $('#pastModalOverlay').style.display = 'none'; restoreVersionSnapshot(shot, final, v); resetViewerPlayback(); renderAll(); toast('Added to ' + shot.name + ' as a new version' + (f.settings ? ', with its prompt and presets.' : '.'));
     } catch (e) { toast('Could not add it: ' + (e && e.message || e), null, null, true); }
   }
   $('#pastBtn').addEventListener('click', showPast);
@@ -1361,7 +1506,7 @@
       b.append(t, n); b.addEventListener('click', click); grid.appendChild(b);
     };
     const head = (text) => { const h = document.createElement('div'); h.textContent = text; h.style.cssText = 'grid-column:1/-1; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim,#9a9ca3); margin-top:8px;'; grid.appendChild(h); };
-    const pick = (id) => { getActive().look = id; renderAll(); renderLookGrid(); };
+    const pick = (id) => { getActive().look = id; getActive().own = true; renderAll(); renderLookGrid(); };
     const add = document.createElement('button'); add.className = 'expr-cell expr-add-cell'; add.id = 'lookCreateBtn';
     add.innerHTML = '<span class="plus">+</span><span>Create your own</span>';
     add.addEventListener('click', () => openLookForm(null));
@@ -1369,6 +1514,7 @@
     head('Ready made'); cell('None', '', !lookById(shot.look), () => pick(null));
     LOOKS.forEach(l => cell(l.name, l.thumb, shot.look === l.id, () => pick(l.id)));
     $('#lookEditBtn').style.display = myLooks.some(l => l.id === shot.look) ? '' : 'none';
+    $('#lookBigList').style.display = myLooks.some(l => l.id === shot.look && l.thumb) ? '' : 'none';
   }
   function showLookView(form){ $('#lookListView').style.display = form ? 'none' : ''; $('#lookFormView').style.display = form ? '' : 'none'; }
   function openLookForm(look){
@@ -1391,6 +1537,7 @@
     const pv = $('#lookPreview');
     pv.style.backgroundImage = d.thumb && !d.busy ? `url("${d.thumb}")` : 'none';
     pv.textContent = d.busy ? 'Generating…' : d.thumb ? '' : 'Your image appears here';
+    $('#lookBig').style.display = d.thumb && !d.busy ? '' : 'none';
     $('#lookGenBtn').textContent = d.busy ? 'Generating…' : d.thumb ? 'Generate again' : 'Generate image';
     $('#lookGenBtn').disabled = d.busy || !d.prompt.trim();
     $('#lookSave').disabled = d.busy || !!d.saving || !d.prompt.trim() || !d.name.trim();
@@ -1464,6 +1611,9 @@
   $('#lookEditBtn').addEventListener('click', () => openLookForm(lookById(getActive().look)));
   $('#lookBack').addEventListener('click', () => { lookDraft = null; showLookView(false); renderLookGrid(); });
   $('#lookGenBtn').addEventListener('click', generateLookImage);
+  $('#lookBig').addEventListener('click', () => showBig(lookDraft.thumb, lookDraft.path));
+  $('#lookPreview').addEventListener('click', () => { if (lookDraft.thumb && !lookDraft.busy) showBig(lookDraft.thumb, lookDraft.path); });
+  $('#lookBigList').addEventListener('click', () => { const l = lookById(getActive().look); showBig(l.thumb, l.path); });
   $('#lookSave').addEventListener('click', saveLook);
   $('#lookDelete').addEventListener('click', deleteLook);
 
@@ -1603,7 +1753,7 @@
 
     if (active) {
       const ar = ASPECTS.find(a => a.id === (active.cv ? active.cv.aspect : active.shot.aspect)) || ASPECTS[0];
-      frameBox.style.aspectRatio = `${ar.w} / ${ar.h}`;
+      frameBox.style.aspectRatio = `${ar.w} / ${ar.h}`; frameBox.style.setProperty('--ar', ar.w / ar.h);
     }
 
     if (isRealVideo) {
@@ -2602,8 +2752,34 @@
   }
   // Front covers from Dragon World. This site is public, so the pictures are encrypted; the key comes from the server, after the passcode.
   const COVERS_ID = 'asset-covers', LOOKS_ID = 'studio-looks';
-  let coversReady = Promise.resolve();
+  // Assets published in Dragon World: {assets: {id: {name, kind, prompt, pictures: [{path, role}], at}}}. Read again each time the assets open.
+  const PUB_ID = 'published-assets';
+  let pubReady = Promise.resolve();
+  function loadPublished(){
+    if (!SA) return pubReady;
+    pubReady = (async () => {
+      const {project} = await studio({action:'project_load', id:PUB_ID}), all = (project && project.data && project.data.assets) || {};
+      expressions.forEach(a => { if (!all[a.id]) delete a.pub; });
+      for (const [id, d] of Object.entries(all)) {
+        const pics = (d.pictures || []).filter(x => x && x.path); if (!pics.length && !d.prompt) continue;
+        const kind = ['character', 'environment', 'prop', 'powerup'].includes(d.kind) ? d.kind : 'environment';
+        let a = exprById(id); if (!a) { a = {id, kind, name: String(d.name || id), thumb: assetSwatch(String(d.name || id), kind)}; expressions.push(a); }
+        a.pub = {prompt: String(d.prompt || '').trim(), pictures: pics};
+        if (a.thumb.startsWith('data:image/svg') && pics.length) pubPicture(pics[0].path).then(async u => { a.thumb = await smallJpeg(u, 400); refreshAssets(); }).catch(() => {});
+      }
+      refreshAssets();
+    })().catch(e => toast('Could not load the published assets: ' + (e && e.message || e), null, null, true));
+    return pubReady;
+  }
+  function refreshAssets(){ if (currentProject()) renderExpressionPicker(); if ($('#exprModalOverlay').style.display === 'flex') renderExprGrid(); }
+  async function pubPicture(path){
+    const blob = await fetchBlob((await studio({action:'sign', path})).url);
+    return new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(new Error('A published picture could not be read.')); f.readAsDataURL(blob); });
+  }
+  let coversReady = Promise.resolve(), boardsReady = Promise.resolve(), boards = [];
+  function boardById(id){ return (id && boards.find(b => b.id === id)) || null; }
   async function loadCovers(){
+    loadPublished();
     try {
       const {project} = await studio({action:'project_load', id:COVERS_ID});
       if (!project) return;
@@ -2613,6 +2789,7 @@
         const buf = await (await fetchBlob(file)).arrayBuffer();
         return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, key, buf.slice(12))));
       };
+      boardsReady = read('assets/storyboards.bin').then(list => { boards = list; if (currentProject()) renderAll(); }).catch(e => toast('Could not load the storyboards: ' + (e && e.message || e), null, null, true));
       const [covers, sheets] = await Promise.all([read('assets/covers.bin'), read('assets/sheets.bin')]);
       expressions.forEach(a => { if (covers[a.id]) a.thumb = covers[a.id]; if (sheets[a.id]) a.sheet = sheets[a.id]; });
       if (currentProject()) renderExpressionPicker();
@@ -2634,13 +2811,16 @@
   function packProject(p){
     return JSON.parse(JSON.stringify(p, function(k, v){
       if (k[0] === '_' || k === 'videoUrl') return undefined;
-      if (k === 'gradient' && this.remote && this.remote.path) return '@media';
+      if (k === 'gradient' && this.remote && (this.remote.path || this.remote.board)) return '@media';
       if (k === 'url' && this.type === 'upload' && this.path) return '@media';
       return v;
     }));
   }
   async function hydrate(o, jobs){
     if (!o || typeof o !== 'object') return;
+    if (o.gradient === '@media' && o.remote && o.remote.board) {
+      jobs.push(Promise.all([coversReady]).then(() => boardsReady).then(() => { const b = boardById(o.remote.board); o.gradient = b && b.img ? 'url(' + b.img + ')' : GRADIENTS[0]; }));
+    }
     if (o.gradient === '@media' && o.remote && o.remote.path) {
       jobs.push((async () => {
         const {url} = await studio({action:'sign', path:o.remote.path});
@@ -2668,7 +2848,7 @@
   });
   $('#cloudOpenBtn').addEventListener('click', async () => {
     try {
-      const list = (await studio({action:'project_list'})).projects.filter(x => x.id !== COVERS_ID && x.id !== LOOKS_ID);
+      const list = (await studio({action:'project_list'})).projects.filter(x => x.id !== COVERS_ID && x.id !== LOOKS_ID && x.id !== PUB_ID);
       if (!list.length) { toast('No saved projects yet.'); return; }
       const pick = window.prompt('Open which project? Type a number:\n' + list.map((x, i) => (i + 1) + '. ' + x.name).join('\n'));
       const item = list[parseInt(pick, 10) - 1]; if (!item) return;
@@ -2689,7 +2869,7 @@
   (async () => {
     try { ELmcp = (window.claude && window.claude.use) ? await window.claude.use('mcp') : null; } catch (e) { ELmcp = null; }
     if (!ELmcp) {
-      SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = ''; $('#pastBtn').style.display = '';
+      SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = ''; $('#pastBtn').style.display = ''; $('#boardsBtn').style.display = '';
       try {
         const p = await studio({action:'ping'});
         saReady = true; setBadge(); coversReady = loadCovers(); loadLooks();
@@ -2700,6 +2880,7 @@
     } else { setBadge(); loadVoices(); }
   })();
   setBadge();
+  setWorkspace(keep('dragonStudioWorkspace') === 'image' ? 'image' : 'edit');
   $('#audioKindSelect').addEventListener('change', (e) => {
     $('#audioVoiceRow').style.display = e.target.value === 'speech' ? 'block' : 'none';
   });
@@ -3233,8 +3414,13 @@
     proj.shots.push(shot);
     selectShot(shot.id);
   }
+  function passOn(from, to){
+    if (!from || !to || from === to || to.own || to.board || to.look || (to.assets || []).length || to.versions.some(v => v.remote)) return;
+    to.look = from.look || null; to.assets = (from.assets || []).filter(id => (exprById(id) || {}).kind === 'character');
+  }
   function selectShot(id){
-    currentProject().activeShotId = id;
+    const proj = currentProject(); passOn(getActive(), proj.shots.find(x => x.id === id));
+    proj.activeShotId = id;
     if (rightPanelMode === 'audio') showShotPanel();
     resetViewerPlayback();
     renderAll();
@@ -3295,7 +3481,7 @@
     const vid = viewerVideo(cv, media_), showingVideoRef = !!vid;
     const frame = $('#viewerFrame');
     const ar = ASPECTS.find(a => a.id === (cv ? cv.aspect : shot.aspect));
-    frame.style.aspectRatio = `${ar.w} / ${ar.h}`;
+    frame.style.aspectRatio = `${ar.w} / ${ar.h}`; frame.style.setProperty('--ar', ar.w / ar.h);
 
     const media = $('#viewerMedia'), empty = $('#viewerEmpty'), videoEl = $('#viewerMediaVideo');
     const hasVisual = !!cv || showingInput;
@@ -3389,8 +3575,24 @@
     finalInput.value = shot.finalFramePrompt;
     $('#finalCharCount').textContent = finalInput.value.length;
 
-    renderAnimationSection();
+    renderAnimationSection(); renderLock();
   }
+  function renderLock(){
+    const shot = getActive(), pic = lockedPicture(shot, isViewingFinal(shot));
+    ['#lockBtn', '#lockFinalBtn'].forEach(k => $(k).setAttribute('aria-pressed', shot.lock ? 'true' : 'false'));
+    $('#lockNote').textContent = !shot.lock ? '' : pic ? 'Locked. Describe only what should change: the next image is an edited copy of the one on screen, saved as a new version.' : 'Locked, but this shot has no image to change yet.';
+    $('#generateImageBtn').lastElementChild.textContent = shot.lock ? 'Change Image' : 'Generate Image';
+    const n = $('#boardNote'), b = boardById(shot.board); n.textContent = '';
+    if (b && b.img) {
+      n.append(shot.boardOff ? 'The storyboard picture is not sent. ' : 'From the storyboard. Its picture is sent along to keep the look the same. ');
+      const t = document.createElement('button'); t.textContent = shot.boardOff ? 'Send it' : 'Don’t send it'; t.addEventListener('click', () => { shot.boardOff = !shot.boardOff; renderLock(); }); n.append(t);
+    }
+  }
+  ['#lockBtn', '#lockFinalBtn'].forEach(k => $(k).addEventListener('click', () => {
+    const shot = getActive();
+    if (!shot.lock && !lockedPicture(shot, isViewingFinal(shot))) { toast('Make or upload an image first, then lock it to change it.'); return; }
+    shot.lock = !shot.lock; renderLock();
+  }));
   function renderMasterBar(){
     const shot = getActive();
     const cv = frameCV(shot);
@@ -3564,42 +3766,71 @@
   // The pictures that go along with a shot: characters first, 8 at most. Drawn placeholders are not sent.
   function refsOf(shot){
     const order = {character:0, environment:1};
-    return ((shot && shot.assets) || []).map(exprById).filter(a => a && (a.sheet || !a.thumb.startsWith('data:image/svg')))
+    return ((shot && shot.assets) || []).map(exprById).filter(a => a && ((a.pub && a.pub.pictures.length) || a.sheet || !a.thumb.startsWith('data:image/svg')))
       .sort((a, b) => (order[a.kind] ?? 2) - (order[b.kind] ?? 2)).slice(0, 8);
   }
-  function refWords(shot, mode, look){
-    const refs = refsOf(shot), n = (i) => mode === 'video' ? 'Reference picture ' + (i + 1) : '@ref' + (i + 1);
+  // The picture the lock holds on to: the version on screen, or the picture put into the shot.
+  function lockedPicture(shot, final){
+    const cv = final ? (shot.finalVersions || [])[shot.finalActiveVersion] : currentVersion(shot), m = cv ? /^url\(["']?(data:image[^"')]+)/.exec(cv.gradient) : null;
+    if (m) return m[1];
+    const i = !cv && (final ? shot.finalInputMedia : shot.inputMedia); return i && i.type === 'image' ? i.url : null;
+  }
+  // One picture for each asset first, then the sheets of angles, so that a long list still shows every asset once.
+  function assetPictures(shot){
+    const first = [], more = [];
+    refsOf(shot).forEach(a => {
+      if (!(a.pub && a.pub.pictures.length)) { first.push(Object.assign({}, a, {uri: a.sheet || a.thumb})); return; }
+      if (a.kind === 'character' && a.sheet) first.push(Object.assign({}, a, {uri: a.sheet}));
+      a.pub.pictures.slice().sort((x, y) => (x.role === 'angles') - (y.role === 'angles')).forEach((x, i) => (i || (a.kind === 'character' && a.sheet) ? more : first).push(Object.assign({}, a, {sheet: null, published: x.role === 'angles' ? 'angles' : 'clean', path: x.path})));
+    });
+    return first.concat(more);
+  }
+  // All pictures sent with a shot, in order. The first is the locked image or the storyboard picture, when there is one.
+  function refList(shot, mode, final){
+    const base = mode === 'image' && shot.lock ? lockedPicture(shot, final) : null, b = !base && !final && !shot.boardOff && boardById(shot.board);
+    return [base && {base:true, uri:base}, b && b.img && {board:true, uri:b.img}].filter(Boolean).concat(assetPictures(shot)).slice(0, 8);
+  }
+  function refWords(shot, mode, look, final){
+    const refs = refList(shot, mode, final), n = (i) => mode === 'video' ? 'Reference picture ' + (i + 1) : '@ref' + (i + 1);
     if (!refs.length) return '';
-    return refs.map((a, i) => n(i) + (a.sheet ? ` is the character sheet of ${a.name}, drawn from several sides. Match its design, colours and proportions exactly, as a living part of the scene and never as a sheet.`
+    return refs.map((a, i) => n(i) + (a.base ? ' is the picture to change. Keep its composition, framing, characters, colours and art style exactly as they are, apart from what is described above.'
+      : a.board ? ' is the approved storyboard picture of this shot, made with another model. Keep its composition, characters, colours and art style.'
+      : a.published === 'angles' ? ` is a sheet that shows ${a.name} from several angles. Keep the design the same from this shot's own camera, and never draw it as a sheet.`
+      : a.sheet ? ` is the character sheet of ${a.name}, drawn from several sides. Match its design, colours and proportions exactly, as a living part of the scene and never as a sheet.`
       : a.kind === 'character' ? ` shows ${a.name}. Match its design, colours and proportions exactly and leave out what is around it in that picture.`
       : a.kind === 'environment' ? ` shows the place, ${a.name}. Use its landscape, colours and buildings, seen from this shot's camera, without any creature in it.`
       : ` shows ${a.name}. Match its design.`)).join(' ') + ' ' +
-      (look ? 'Take the designs from the reference pictures and the art style from the look and feel.' : `Make everything in the same art style as ${mode === 'video' ? 'reference picture 1' : '@ref1'}, not like a photograph.`);
+      (look ? 'Take the designs from the reference pictures and the art style from the look and feel.' : refs[0].base ? '' : `Make everything in the same art style as ${mode === 'video' ? 'reference picture 1' : '@ref1'}, not like a photograph.`);
   }
   function buildShotPrompt(shot, mode, targetFinal){
-    const parts = [];
+    const parts = [], locked = SA && mode === 'image' && shot.lock && lockedPicture(shot, targetFinal);
     const base = targetFinal ? (shot.samePhotocraft && !shot.finalFramePrompt ? shot.prompt : shot.finalFramePrompt) : shot.prompt;
-    parts.push((base || '').trim());
+    parts.push((base || '').trim().replace(/([\w)])$/, '$1.'));
     if (mode === 'video' && shot.animationDirection) parts.push('Motion: ' + shot.animationDirection.trim());
-    if (shot.camera) parts.push('Camera: ' + shot.camera + (shot.cameraMovement ? ', ' + (shot.cameraMovement === 'Locked' ? 'locked off, no camera movement' : shot.cameraMovement) : '') + '.');
+    // A locked image keeps its camera and look, unless they were changed since it was made.
+    const made = locked && ((targetFinal ? (shot.finalVersions || [])[shot.finalActiveVersion] : currentVersion(shot)) || {}).snapshot || {};
+    if (locked) parts[0] = 'Change the picture @ref1 like this: ' + parts[0];
+    if (shot.camera && !(locked && (!made.camera || made.camera === shot.camera))) parts.push('Camera: ' + shot.camera + (shot.cameraMovement ? ', ' + (shot.cameraMovement === 'Locked' ? 'locked off, no camera movement' : shot.cameraMovement) : '') + '.');
     const picked = (shot.assets || []).map(exprById).filter(Boolean);
     const who = picked.filter(p => p.kind !== 'environment').map(p => p.name), where = picked.filter(p => p.kind === 'environment').map(p => p.name);
     if (who.length) parts.push('In the frame: ' + who.join(', ') + '.');
     if (where.length) parts.push('Place: ' + where.join(', ') + '.');
-    const look = lookById(shot.look);
+    picked.filter(p => p.pub && p.pub.prompt).forEach(p => parts.push('Details of ' + p.name + ': ' + p.pub.prompt.replace(/([\w)])$/, '$1.')));
+    const look = locked && (made.look || null) === (shot.look || null) ? null : lookById(shot.look);
     if (look) parts.push('Look and feel: ' + look.prompt);
-    if (SA) parts.push(refWords(shot, mode, look));
+    if (SA) parts.push(refWords(shot, mode, look, targetFinal));
     if (shot.negative) parts.push('Avoid: ' + shot.negative.trim());
-    return parts.filter(Boolean).join(' ');
+    return parts.map(x => x && x.trim()).filter(Boolean).join(' ');
   }
   let pendingVideoConfirm = null, pendingVideoQuote = null;
   async function startGenerate(mode){
     const shot = getActive();
     if (shot.status === 'generating') return;
     const targetFinal = mode === 'image' && isViewingFinal(shot);
-    await coversReady;
-    const prompt = buildShotPrompt(shot, mode, targetFinal), refs = refsOf(shot);
-    const pictures = () => Promise.all(refs.map(async (a, i) => ({uri: await smallJpeg(a.sheet || a.thumb, 1280), tag: 'ref' + (i + 1)})));
+    await coversReady; await pubReady; if (shot.board) await boardsReady;
+    if (mode === 'image' && shot.lock && !lockedPicture(shot, targetFinal)) { toast('There is no image to change yet. Turn the lock off, or make an image first.'); return; }
+    const prompt = buildShotPrompt(shot, mode, targetFinal), refs = SA ? refList(shot, mode, targetFinal) : [];
+    const pictures = () => Promise.all(refs.map(async (a, i) => ({uri: await smallJpeg(a.path ? await pubPicture(a.path) : a.uri, a.base ? 1600 : 1280), tag: 'ref' + (i + 1)})));
     if (!buildShotPrompt({prompt: shot.prompt, finalFramePrompt: shot.finalFramePrompt, samePhotocraft: shot.samePhotocraft, animationDirection: shot.animationDirection}, mode, targetFinal)) { toast('Write a prompt for this shot first.'); return; }
     const isVideo = mode === 'video';
     const tool = isVideo ? 'creative_generate_video' : 'creative_generate_image';
@@ -3611,7 +3842,7 @@
         const key = [activeProjectId, shot.id, shot.aspect, shot.duration, prompt].join('|');
         if (pendingVideoConfirm !== key) {
           if (SA) {
-            const q = await studio({action:'video_quote', prompt, aspect_ratio: shot.aspect, duration_secs: shot.duration});
+            const q = await studio({action:'video_quote', prompt, aspect_ratio: shot.aspect, settings: settingsOf(shot, shot.prompt), duration_secs: shot.duration});
             pendingVideoConfirm = key; pendingVideoQuote = q.id;
             toast(`This ${q.seconds} second video costs ${q.credits} Runway credits ($${(q.credits / 100).toFixed(2)}).` + (q.seconds > shot.duration ? ` ${q.seconds} seconds is the shortest it makes.` : '') + ' Press Generate Video again to make it.');
             return;
@@ -3624,6 +3855,7 @@
         }
         pendingVideoConfirm = null;
       }
+      const snapshot = settingsOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt);
       shot.mode = mode; shot.status = 'generating'; shot.progress = 0;
       clearInterval(genTimer); updateGenerateButtons();
       genTimer = setInterval(() => {
@@ -3632,7 +3864,7 @@
       }, 300);
       let start, st, resultUrl, saMedia = null;
       if (SA) {
-        start = await studio(isVideo ? {action:'video', quote_id: pendingVideoQuote, references: await pictures()} : {action:'image', references: await pictures(), prompt, aspect_ratio: shot.aspect});
+        start = await studio(isVideo ? {action:'video', quote_id: pendingVideoQuote, references: await pictures()} : {action:'image', references: await pictures(), settings: settingsOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt), prompt, aspect_ratio: shot.aspect});
         st = await saWait(isVideo ? 'video' : 'image', start.id, prompt);
         resultUrl = st.url;
         const blob = await fetchBlob(st.url);
@@ -3655,12 +3887,7 @@
         gradient: (saMedia && saMedia.bg) || GRADIENTS[Math.floor(Math.random()*GRADIENTS.length)],
         videoUrl: saMedia && saMedia.videoUrl || undefined,
         remote: {resultUrl, flowUrl: (start && start.url) || null, prompt, path: (SA && st) ? st.path : undefined},
-        snapshot: {
-          prompt: targetFinal ? shot.finalFramePrompt : shot.prompt,
-          negative: shot.negative, look: shot.look || null, camera: shot.camera,
-          cameraMovement: shot.cameraMovement, assets: (shot.assets || []).slice(),
-          animationDirection: shot.animationDirection
-        }
+        snapshot
       };
       if (targetFinal) { shot.finalVersions.push(newVersion); shot.finalActiveVersion = shot.finalVersions.length - 1; }
       else { shot.versions.push(newVersion); shot.activeVersion = shot.versions.length - 1; }
@@ -3676,6 +3903,10 @@
   $('#generateImageBtn').addEventListener('click', () => startGenerate('image'));
   $('#generateVideoBtn').addEventListener('click', () => startGenerate('video'));
 
+  // Everything that made a version, so that stepping back to it brings all of it back.
+  function settingsOf(shot, prompt){
+    return {prompt, negative: shot.negative, look: shot.look || null, camera: shot.camera, cameraMovement: shot.cameraMovement, assets: (shot.assets || []).slice(), animationDirection: shot.animationDirection, duration: shot.duration, board: shot.board || null, boardOff: !!shot.boardOff};
+  }
   function restoreVersionSnapshot(shot, targetFinal, version){
     if (!version || !version.snapshot) return;
     const s = version.snapshot;
@@ -3687,6 +3918,9 @@
     if (s.cameraMovement !== undefined) shot.cameraMovement = s.cameraMovement;
     if (s.assets !== undefined) shot.assets = s.assets.slice();
     if (s.animationDirection !== undefined) shot.animationDirection = s.animationDirection;
+    if (s.duration) shot.duration = s.duration;
+    if (s.board !== undefined) { shot.board = s.board; shot.boardOff = !!s.boardOff; }
+    shot.own = true;
   }
   $('#verUp').addEventListener('click', () => {
     const shot = getActive();
