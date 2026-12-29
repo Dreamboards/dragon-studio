@@ -2796,47 +2796,54 @@
   const COVERS_ID = 'asset-covers', LOOKS_ID = 'studio-looks', ASSETS_ID = 'studio-assets';
   // Assets published in Dragon World: {assets: {id: {name, kind, prompt, pictures: [{path, role}], at}}}. Read again each time the assets open.
   const PUB_ID = 'published-assets';
-  let pubReady = Promise.resolve();
+  let pubReady = Promise.resolve(), pubCopy = Promise.resolve({});
   function loadPublished(){
     if (!SA) return pubReady;
     pubReady = (async () => {
-      const {project} = await studio({action:'project_load', id:PUB_ID}), all = (project && project.data && project.data.assets) || {};
+      const {project} = await studio({action:'project_load', id:PUB_ID}), live = (project && project.data && project.data.assets) || {};
+      // The copy that came with the page, with what was published since on top. null means it was taken back.
+      const all = Object.assign({}, await pubCopy, live); Object.keys(all).forEach(k => { if (!all[k]) delete all[k]; });
       expressions.forEach(a => { if (!all[a.id]) delete a.pub; });
       for (const [id, d] of Object.entries(all)) {
-        const pics = (d.pictures || []).filter(x => x && x.path); if (!pics.length && !d.prompt) continue;
+        const pics = (d.pictures || []).filter(x => x && (x.path || x.uri)); if (!pics.length && !d.prompt) continue;
         const kind = ['character', 'environment', 'prop', 'powerup'].includes(d.kind) ? d.kind : 'environment';
         let a = exprById(id); if (!a) { a = {id, kind, name: String(d.name || id), thumb: assetSwatch(String(d.name || id), kind)}; expressions.push(a); }
         a.pub = {prompt: String(d.prompt || '').trim(), pictures: pics};
-        if (a.thumb.startsWith('data:image/svg') && pics.length) pubPicture(pics[0].path).then(async u => { a.thumb = await smallJpeg(u, 400); refreshAssets(); }).catch(() => {});
+        if (a.thumb.startsWith('data:image/svg') && pics.length) pubPicture(pics[0]).then(async u => { a.thumb = await smallJpeg(u, 400); refreshAssets(); }).catch(() => {});
       }
       refreshAssets();
     })().catch(e => toast('Could not load the published assets: ' + (e && e.message || e), null, null, true));
     return pubReady;
   }
   function refreshAssets(){ if (currentProject()) renderExpressionPicker(); if ($('#exprModalOverlay').style.display === 'flex') renderExprGrid(); }
-  async function pubPicture(path){
+  async function pubPicture(pic){
+    if (pic.uri) return pic.uri;
+    const path = pic.path;
     const blob = await fetchBlob((await studio({action:'sign', path})).url);
     return new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(new Error('A published picture could not be read.')); f.readAsDataURL(blob); });
   }
   let coversReady = Promise.resolve(), boardsReady = Promise.resolve(), boards = [];
   function boardById(id){ return (id && boards.find(b => b.id === id)) || null; }
+  let coversKey = null;
   async function loadCovers(){
-    loadPublished();
+    let gotCopy; pubCopy = new Promise(ok => { gotCopy = ok; }); loadPublished();
     try {
       const {project} = await studio({action:'project_load', id:COVERS_ID});
       if (!project) return;
       const raw = Uint8Array.from(atob(project.data.key), c => c.charCodeAt(0));
       const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      coversKey = key;
       const read = async (file) => {
         const buf = await (await fetchBlob(file)).arrayBuffer();
         return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, key, buf.slice(12))));
       };
       boardsReady = read('assets/storyboards.bin').then(list => { boards = list; if (currentProject()) renderAll(); }).catch(e => toast('Could not load the storyboards: ' + (e && e.message || e), null, null, true));
+      read('assets/published.bin').then(gotCopy, () => gotCopy({}));
       const [covers, sheets] = await Promise.all([read('assets/covers.bin'), read('assets/sheets.bin')]);
       expressions.forEach(a => { if (covers[a.id]) a.thumb = covers[a.id]; if (sheets[a.id]) a.sheet = sheets[a.id]; });
       if (currentProject()) renderExpressionPicker();
       if ($('#exprModalOverlay').style.display === 'flex') renderExprGrid();
-    } catch (e) { toast('Could not load the asset pictures: ' + (e && e.message || e), null, null, true); }
+    } catch (e) { toast('Could not load the asset pictures: ' + (e && e.message || e), null, null, true); } finally { if (!coversKey) gotCopy({}); }
   }
   async function loadVoices(){
     try {
@@ -2909,10 +2916,10 @@
     });
   }
   function saveDirty(){ if (SA && saReady) projects.filter(isDirty).forEach(p => autoSave(p)); }
-  // Saves by itself only while the studio is in use: on screen, and touched in the last 2 minutes. A save that failed is still tried again.
+  // Saves by itself only while the studio is in use: on screen, and touched in the last 5 minutes. A save that failed is still tried again.
   let lastUsed = 0;
   ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'input', 'drop'].forEach(k => window.addEventListener(k, () => { lastUsed = Date.now(); }, {capture: true, passive: true}));
-  function inUse(){ return document.visibilityState === 'visible' && Date.now() - lastUsed < 120000; }
+  function inUse(){ return document.visibilityState === 'visible' && Date.now() - lastUsed < 300000; }
   setInterval(() => {
     if (!SA || !saReady || Date.now() - saveFailedAt < 20000 || !(inUse() || saveFailedAt)) return;
     projects.forEach(p => {
@@ -3037,7 +3044,7 @@
     } catch (e) { $('#openList').textContent = 'Could not load the list: ' + (e && e.message || e); }
   }
   async function showVersions(p){
-    $('#openTitle').textContent = 'Earlier versions of ' + p.title; $('#openSub').textContent = 'One for each day you worked, and one for each time you pressed Save. Loading one keeps your current version in this list.';
+    $('#openTitle').textContent = 'Earlier versions of ' + p.title; $('#openSub').textContent = 'One for each press of Save, about every 15 minutes while you work, and the end of each day. Loading one keeps your current version in this list.';
     $('#openBack').style.display = ''; $('#openList').textContent = 'Loading…';
     try {
       const {versions} = await studio({action:'version_list', id:p.cloudId}); $('#openList').textContent = versions.length ? '' : 'No earlier versions yet. Press Save to keep one now.';
@@ -3963,7 +3970,7 @@
     refsOf(shot).forEach(a => {
       if (!(a.pub && a.pub.pictures.length)) { first.push(Object.assign({}, a, {uri: a.sheet || a.thumb})); return; }
       if (a.kind === 'character' && a.sheet) first.push(Object.assign({}, a, {uri: a.sheet}));
-      a.pub.pictures.slice().sort((x, y) => (x.role === 'angles') - (y.role === 'angles')).forEach((x, i) => (i || (a.kind === 'character' && a.sheet) ? more : first).push(Object.assign({}, a, {sheet: null, published: x.role === 'angles' ? 'angles' : 'clean', path: x.path})));
+      a.pub.pictures.slice().sort((x, y) => (x.role === 'angles') - (y.role === 'angles')).forEach((x, i) => (i || (a.kind === 'character' && a.sheet) ? more : first).push(Object.assign({}, a, {sheet: null, published: x.role === 'angles' ? 'angles' : 'clean', pic: x})));
     });
     return first.concat(more);
   }
@@ -3977,7 +3984,7 @@
     if (!refs.length) return '';
     return refs.map((a, i) => n(i) + (a.base ? ' is the picture to change. Keep its composition, framing, characters, colours and art style exactly as they are, apart from what is described above.'
       : a.board ? ' is the approved storyboard picture of this shot, made with another model. Keep its composition, characters, colours and art style.'
-      : a.published === 'angles' ? ` is a sheet that shows ${a.name} from several angles. Keep the design the same from this shot's own camera, and never draw it as a sheet.`
+      : a.published === 'angles' ? ` is a sheet that shows ${a.kind === 'environment' ? 'one real place, ' + a.name + ',' : a.name} from different angles. The camera of this shot has a spot of its own. Draw one single picture, never a grid.`
       : a.sheet ? ` is the character sheet of ${a.name}, drawn from several sides. Match its design, colours and proportions exactly, as a living part of the scene and never as a sheet.`
       : a.kind === 'character' ? ` shows ${a.name}. Match its design, colours and proportions exactly and leave out what is around it in that picture.`
       : a.kind === 'environment' ? ` shows the place, ${a.name}. Use its landscape, colours and buildings, seen from this shot's camera, without any creature in it.`
@@ -4062,7 +4069,7 @@
     await coversReady; await pubReady; if (shot.board) await boardsReady;
     if (mode === 'image' && shot.lock && !lockedPicture(shot, targetFinal)) { toast('There is no image to change yet. Turn the lock off, or make an image first.'); return; }
     const prompt = buildShotPrompt(shot, mode, targetFinal), refs = SA ? refList(shot, mode, targetFinal) : [];
-    const pictures = () => Promise.all(refs.map(async (a, i) => ({uri: await smallJpeg(a.path ? await pubPicture(a.path) : a.uri, a.base ? 1600 : 1280), tag: 'ref' + (i + 1)})));
+    const pictures = () => Promise.all(refs.map(async (a, i) => ({uri: await smallJpeg(a.pic ? await pubPicture(a.pic) : a.uri, a.base ? 1600 : 1280), tag: 'ref' + (i + 1)})));
     if (!buildShotPrompt({prompt: shot.prompt, finalFramePrompt: shot.finalFramePrompt, samePhotocraft: shot.samePhotocraft, animationDirection: shot.animationDirection}, mode, targetFinal)) { toast('Write a prompt for this shot first.'); return; }
     const isVideo = mode === 'video';
     const tool = isVideo ? 'creative_generate_video' : 'creative_generate_image';
