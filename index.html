@@ -438,7 +438,7 @@
 
   @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.25;}}
   @media (prefers-reduced-motion: reduce){*{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}}
-  #elToast{position:fixed; left:16px; bottom:16px; width:max-content; max-width:min(640px, calc(100vw - 32px)); max-height:60vh; overflow-y:auto; z-index:500; background:var(--bg-raised); color:var(--text-primary); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:6px; padding:12px 14px; font-size:12px; line-height:1.5; box-shadow:0 10px 28px rgba(0,0,0,.4); display:none;}
+  #elToast{position:fixed; left:16px; bottom:76px; width:max-content; max-width:min(640px, calc(100vw - 32px)); max-height:60vh; overflow-y:auto; z-index:500; background:var(--bg-raised); color:var(--text-primary); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:6px; padding:12px 14px; font-size:12px; line-height:1.5; box-shadow:0 10px 28px rgba(0,0,0,.4); display:none;}
   .toast-text{white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text;}
   .toast-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:10px;}
   .toast-actions button{padding:6px 12px; border:1px solid var(--border); border-radius:4px; background:var(--bg-panel-2); color:var(--text-primary); font-size:11.5px; font-weight:500;}
@@ -490,7 +490,7 @@
     .modal-overlay{padding:12px;}
     .modal-panel{width:min(380px, 100%); padding:16px;}
     .expr-modal-panel{width:100%;}
-    #elToast{left:12px; right:12px; bottom:12px; width:auto; max-width:none;}
+    #elToast{left:12px; right:12px; bottom:76px; width:auto; max-width:none;}
     input, textarea, select{font-size:16px !important;}
   }
   @media (pointer:coarse){
@@ -514,7 +514,7 @@
       </button>
       <button class="nav-btn" id="cloudSaveBtn" style="display:none">☁ Save</button>
       <button class="nav-btn" id="cloudOpenBtn" style="display:none">☁ Open</button>
-      <span id="elBadge" title="ElevenLabs connection">ElevenLabs: checking</span>
+      <span id="elBadge" title="Connection to the studio server">Server: checking</span>
       <button class="nav-btn" id="homeBtn">⌂ Home</button>
     </div>
   </div>
@@ -1337,10 +1337,13 @@
 
   function otherSlot(slot){ return slot === 'A' ? 'B' : 'A'; }
 
+  function clipVideo(clip){ return clip ? viewerVideo(clip.cv, clip.shot.inputMedia) : null; }
+  function clipKey(clip){ return clip.shot.id + '|' + clipVideo(clip).url; }
+  function clipIn(clip){ return clip.cv ? 0 : inPointFor(clip.shot); }
   function preloadClipIntoSlot(slot, clip, seekTime){
     const s = seqSlots[slot];
-    const url = clip.shot.inputMedia.url;
-    s.shotId = clip.shot.id;
+    const url = clipVideo(clip).url;
+    s.shotId = clipKey(clip);
     if (s.el.dataset.url !== url) {
       s.el.src = url;
       s.el.dataset.url = url;
@@ -1362,7 +1365,7 @@
     const activeIdx = active ? clips.indexOf(active) : -1;
     const frameDiv = $('#sequenceFrame');
     const frameBox = $('#seqFrame');
-    const isRealVideo = !!(active && !active.cv && active.shot.inputMedia && active.shot.inputMedia.type === 'video');
+    const isRealVideo = !!clipVideo(active);
 
     if (active) {
       const ar = ASPECTS.find(a => a.id === (active.cv ? active.cv.aspect : active.shot.aspect)) || ASPECTS[0];
@@ -1372,11 +1375,11 @@
     if (isRealVideo) {
       frameDiv.style.display = 'none';
       const offset = Math.max(0, seqElapsed - active.start);
-      const sourceTime = inPointFor(active.shot) + offset;
+      const sourceTime = clipIn(active) + offset;
 
       // Use whichever slot already holds this clip (ideally preloaded ahead of time);
       // fall back to loading fresh into the current slot only if it wasn't preloaded.
-      let slot = seqSlots.A.shotId === active.shot.id ? 'A' : (seqSlots.B.shotId === active.shot.id ? 'B' : null);
+      let slot = seqSlots.A.shotId === clipKey(active) ? 'A' : (seqSlots.B.shotId === clipKey(active) ? 'B' : null);
       if (!slot) { slot = seqActiveSlot; preloadClipIntoSlot(slot, active, sourceTime); }
 
       if (slot !== seqActiveSlot) {
@@ -1387,8 +1390,8 @@
       const activeEl = seqSlots[seqActiveSlot].el;
       activeEl.style.display = 'block';
 
-      if (seqVideoClipId !== active.shot.id) {
-        seqVideoClipId = active.shot.id;
+      if (seqVideoClipId !== clipKey(active)) {
+        seqVideoClipId = clipKey(active);
         const seekAndPlay = () => {
           activeEl.currentTime = sourceTime;
           if (seqPlaying) activeEl.play().catch(() => {}); else activeEl.pause();
@@ -1405,9 +1408,9 @@
       // Look ahead: quietly preload the next real-video clip into the other slot
       // while this one is still showing, so the handoff is instant.
       const next = clips[activeIdx + 1];
-      if (next && !next.cv && next.shot.inputMedia && next.shot.inputMedia.type === 'video') {
+      if (clipVideo(next)) {
         const other = otherSlot(seqActiveSlot);
-        if (seqSlots[other].shotId !== next.shot.id) preloadClipIntoSlot(other, next, inPointFor(next.shot));
+        if (seqSlots[other].shotId !== clipKey(next)) preloadClipIntoSlot(other, next, clipIn(next));
       }
     } else {
       seqSlots.A.el.style.display = 'none';
@@ -1429,9 +1432,9 @@
       // Even on a non-video clip, preload the upcoming real-video clip into whichever
       // slot is currently hidden, so it's ready the moment we reach it.
       const next = clips[activeIdx + 1];
-      if (next && !next.cv && next.shot.inputMedia && next.shot.inputMedia.type === 'video') {
+      if (clipVideo(next)) {
         const slot = seqActiveSlot;
-        if (seqSlots[slot].shotId !== next.shot.id) preloadClipIntoSlot(slot, next, inPointFor(next.shot));
+        if (seqSlots[slot].shotId !== clipKey(next)) preloadClipIntoSlot(slot, next, clipIn(next));
       }
     }
     frameBox.classList.toggle('title-safe', seqSafeZone);
@@ -2291,7 +2294,7 @@
       if (st.status === 'failed') throw new Error(st.error || 'Generation failed.');
       if (st.status === 'completed' && st.url) return st;
     }
-    throw new Error('Timed out waiting for ElevenLabs.');
+    throw new Error('Timed out waiting for Runway.');
   }
   const EL_SERVER = 'ElevenLabs';
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -2448,6 +2451,7 @@
       try {
         const p = await studio({action:'ping'});
         saReady = true; setBadge(); loadCovers();
+        if (!p.runway) toast('Server is up but the Runway key is not set on it yet, so images and video will not work.', null, null, true);
         if (!p.elevenlabs) toast('Server is up but the ElevenLabs key is not set on it yet.', null, null, true);
         else loadVoices();
       } catch (e) { saReady = false; setBadge(); toast('Could not reach the Dragon Studio server: ' + (e && e.message || e), null, null, true); }
@@ -2829,6 +2833,14 @@
   function downloadShot(shot){
     const cv = currentVersion(shot);
     if (!cv) return;
+    const pic = /^url\((data:image\/(\w+)[^)]*)\)$/.exec(cv.gradient);
+    if (cv.videoUrl || (cv.mode === 'image' && pic)) {
+      const a = document.createElement('a');
+      a.href = cv.videoUrl || pic[1];
+      a.download = `${shot.name.replace(/\s+/g,'_')}_v${shot.activeVersion + 1}.${cv.videoUrl ? 'mp4' : pic[2].replace('jpeg', 'jpg')}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
     const colors = (cv.gradient.match(/#[0-9a-fA-F]{6}/g)) || ['#1a1a1a', '#333333'];
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360">
       <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -3040,13 +3052,18 @@
     return shot.mode === 'video' ? shot.duration : 2;
   }
 
+  // The real video behind a viewer: a generated version, or an uploaded reference.
+  function viewerVideo(cv, media){
+    if (cv) return cv.mode === 'video' && cv.videoUrl ? {url: cv.videoUrl, duration: cv.duration} : null;
+    return media && media.type === 'video' ? media : null;
+  }
   function renderViewer(){
     const shot = getActive();
     const viewingFinal = isViewingFinal(shot);
     const cv = frameCV(shot);
     const media_ = frameInputMedia(shot);
     const showingInput = !cv && !!media_;
-    const showingVideoRef = showingInput && media_.type === 'video';
+    const vid = viewerVideo(cv, media_), showingVideoRef = !!vid;
     const frame = $('#viewerFrame');
     const ar = ASPECTS.find(a => a.id === (cv ? cv.aspect : shot.aspect));
     frame.style.aspectRatio = `${ar.w} / ${ar.h}`;
@@ -3060,9 +3077,10 @@
     else if (showingInput && !showingVideoRef) { media.style.backgroundImage = `url(${media_.url})`; media.style.backgroundSize = 'cover'; }
 
     if (showingVideoRef) {
-      if (videoEl.dataset.loadedUrl !== media_.url) {
-        videoEl.dataset.loadedUrl = media_.url;
-        videoEl.src = media_.url;
+      videoEl.muted = !cv;   // generated video can have sound
+      if (videoEl.dataset.loadedUrl !== vid.url) {
+        videoEl.dataset.loadedUrl = vid.url;
+        videoEl.src = vid.url;
         videoEl.addEventListener('loadedmetadata', () => { videoEl.currentTime = vElapsed; }, {once:true});
       } else if (!vPlaying) {
         videoEl.currentTime = vElapsed;
@@ -3340,7 +3358,7 @@
     if (shot.negative) parts.push('Avoid: ' + shot.negative.trim());
     return parts.filter(Boolean).join(' ');
   }
-  let pendingVideoConfirm = null;
+  let pendingVideoConfirm = null, pendingVideoQuote = null;
   async function startGenerate(mode){
     const shot = getActive();
     if (shot.status === 'generating') return;
@@ -3354,9 +3372,15 @@
       : {prompt, model_id: 'gemini-nano-banana-3', generations_count: 1, model_parameters: {aspect_ratio: shot.aspect}};
     try {
       if (isVideo) {
-        const key = shot.id + '|' + prompt;
+        const key = [activeProjectId, shot.id, shot.aspect, shot.duration, prompt].join('|');
         if (pendingVideoConfirm !== key) {
-          const est = SA ? null : await elCall(tool, Object.assign({estimate_only: true}, input));
+          if (SA) {
+            const q = await studio({action:'video_quote', prompt, aspect_ratio: shot.aspect, duration_secs: shot.duration});
+            pendingVideoConfirm = key; pendingVideoQuote = q.id;
+            toast(`This ${q.seconds} second video costs ${q.credits} Runway credits ($${(q.credits / 100).toFixed(2)}).` + (q.seconds > shot.duration ? ` ${q.seconds} seconds is the shortest it makes.` : '') + ' Press Generate Video again to make it.');
+            return;
+          }
+          const est = await elCall(tool, Object.assign({estimate_only: true}, input));
           const cost = est ? collectNumber(est, /credit|cost/i) : null;
           pendingVideoConfirm = key;
           toast('Video spends credits' + (cost !== null ? ' (about ' + cost + ')' : '') + '. Press Generate Video again to confirm.');
@@ -3372,7 +3396,7 @@
       }, 300);
       let start, st, resultUrl, saMedia = null;
       if (SA) {
-        start = await studio({action: isVideo ? 'video' : 'image', prompt, aspect_ratio: shot.aspect, duration_secs: isVideo ? shot.duration : undefined});
+        start = await studio(isVideo ? {action:'video', quote_id: pendingVideoQuote} : {action:'image', prompt, aspect_ratio: shot.aspect});
         st = await saWait(isVideo ? 'video' : 'image', start.id, prompt);
         resultUrl = st.url;
         const blob = await fetchBlob(st.url);
@@ -3391,7 +3415,7 @@
       clearInterval(genTimer);
       shot.status = 'draft'; shot.progress = 0;
       const newVersion = {
-        mode, aspect: shot.aspect, duration: shot.duration,
+        mode, aspect: shot.aspect, duration: (SA && isVideo && start.seconds) || shot.duration,
         gradient: (saMedia && saMedia.bg) || GRADIENTS[Math.floor(Math.random()*GRADIENTS.length)],
         videoUrl: saMedia && saMedia.videoUrl || undefined,
         remote: {resultUrl, flowUrl: (start && start.url) || null, prompt, path: (SA && st) ? st.path : undefined},
@@ -3410,7 +3434,7 @@
       clearInterval(genTimer);
       shot.status = 'draft'; shot.progress = 0;
       renderAll();
-      toast('ElevenLabs: ' + (e && e.message || e), null, null, true);
+      toast((SA ? '' : 'ElevenLabs: ') + (e && e.message || e), null, null, true);
     }
   }
   $('#generateImageBtn').addEventListener('click', () => startGenerate('image'));
@@ -3461,8 +3485,8 @@
 
   function startVPlayback(){
     const shot = getActive(); const cv = frameCV(shot); const media = frameInputMedia(shot);
-    const isFake = !!(cv && cv.mode === 'video');
-    const isReal = !cv && media && media.type === 'video';
+    const vid = viewerVideo(cv, media), isReal = !!vid;
+    const isFake = !isReal && !!(cv && cv.mode === 'video');
     if ((!isFake && !isReal) || vPlaying) return;
     vPlaying = true;
     $('#playBtn').classList.add('active');
@@ -3471,13 +3495,13 @@
 
     if (isReal) {
       const videoEl = $('#viewerMediaVideo');
-      const total = media.duration || videoEl.duration || 0;
+      const total = vid.duration || videoEl.duration || 0;
       if (vElapsed >= total) vElapsed = 0;
       videoEl.currentTime = vElapsed;
       videoEl.play().catch(() => {});
       vTimer = setInterval(() => {
         vElapsed = videoEl.currentTime;
-        const t = media.duration || videoEl.duration || 0;
+        const t = vid.duration || videoEl.duration || 0;
         if (videoEl.ended || vElapsed >= t - 0.05) {
           if (vLoop) { vElapsed = 0; videoEl.currentTime = 0; videoEl.play().catch(() => {}); }
           else { vElapsed = t; pauseVPlayback(); }
@@ -3514,8 +3538,8 @@
 
   makeScrubbable($('#vTimelineTrack'), (x) => {
     const shot = getActive(); const cv = frameCV(shot); const media = frameInputMedia(shot);
-    const isFake = !!(cv && cv.mode === 'video');
-    const isReal = !cv && media && media.type === 'video';
+    const vid = viewerVideo(cv, media), isReal = !!vid;
+    const isFake = !isReal && !!(cv && cv.mode === 'video');
     if (!isFake && !isReal) return;
     const total = sourceViewTotal(shot, cv);
     const pxPerSec = 30 * vZoom;
