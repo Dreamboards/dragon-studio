@@ -108,6 +108,18 @@
   /* ---------- Expression picker modal ---------- */
   .expr-modal-panel{width:min(760px, 92vw);}
   .expr-modal-panel h2{margin-bottom:6px;}
+  .asset-note{font-size:11px; line-height:1.4; color:var(--text-tertiary); margin-top:6px;}
+  .asset-note:empty{display:none;}
+  .expr-thumb{position:relative;}
+  .expr-thumb em{position:absolute; left:4px; top:4px; padding:2px 5px; border-radius:3px; background:rgba(0,0,0,.7); color:#fff; font-size:9px; font-style:normal;}
+  .past-grid{grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));}
+  .past-grid video, .past-grid img{width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:4px; background:var(--bg-raised); display:block;}
+  .look-form{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .look-form textarea{width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:5px; background:var(--bg-panel-2); color:var(--text-primary); font:inherit; font-size:12.5px; line-height:1.45; resize:vertical;}
+  .look-preview{width:100%; aspect-ratio:16/9; border:1px dashed var(--border); border-radius:5px; background-color:var(--bg-raised); background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-size:11.5px; color:var(--text-tertiary); text-align:center; padding:10px;}
+  .look-note{font-size:11px; color:var(--text-tertiary); margin-top:7px; line-height:1.4;}
+  #lookModalOverlay .modal-panel{max-height:92vh; overflow-y:auto;}
+  #lookModalOverlay button:disabled{opacity:.45; pointer-events:none;}
   .expr-modal-sub{font-family:var(--mono); font-size:10px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.06em; margin-bottom:16px;}
   .expr-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(108px, 1fr)); gap:10px; max-height:min(60vh, 560px); overflow-y:auto; padding-right:4px;}
   .expr-cell{display:flex; flex-direction:column; gap:6px; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel-2); padding:6px; transition:border-color .15s ease, background .15s ease;}
@@ -385,7 +397,7 @@
   /* ---------- Presets column ---------- */
   .preset-section{margin-bottom:16px;}
   .preset-section:last-child{margin-bottom:0;}
-  .preset-row{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;}
+  .preset-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-bottom:16px;}
   .preset-row .preset-section{margin-bottom:0;}
   .select-row{display:flex; align-items:center; gap:10px;}
   .select-wrap{position:relative; flex:1 1 auto; min-width:0;}
@@ -401,10 +413,6 @@
   .status-dot{width:13px; height:13px; border-radius:50%; box-shadow:0 0 8px rgba(0,0,0,.4);}
   .dur-note{font-size:9.5px; color:var(--text-tertiary); margin-top:6px; font-style:italic; line-height:1.3;}
   .field-note{font-weight:400; text-transform:none; letter-spacing:0; color:var(--text-tertiary); font-style:italic;}
-  .capsule-group{display:flex; flex-wrap:wrap; gap:6px;}
-  .capsule-btn{padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--bg-panel-2); color:var(--text-secondary); font-size:10.5px; font-weight:500; transition:all .15s ease;}
-  .capsule-btn:hover{border-color:#8a8c92; color:var(--text-primary);}
-  .capsule-btn.active{border-color:var(--accent); background:var(--accent-dim); color:var(--text-primary);}
   .add-env-input{display:none; gap:6px; margin-top:9px;}
   .add-env-input.open{display:flex;}
   .add-env-input input{flex:1; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-panel-2); padding:7px 10px; font-size:11.5px;}
@@ -490,7 +498,8 @@
     .modal-overlay{padding:12px;}
     .modal-panel{width:min(380px, 100%); padding:16px;}
     .expr-modal-panel{width:100%;}
-    #elToast{left:12px; right:12px; bottom:76px; width:auto; max-width:none;}
+    .look-form{grid-template-columns:minmax(0,1fr); gap:4px;}
+    #elToast{left:12px; right:12px; top:46px; bottom:auto; width:auto; max-width:none;}
     input, textarea, select{font-size:16px !important;}
   }
   @media (pointer:coarse){
@@ -577,6 +586,9 @@
               <input type="file" id="inputImageFile" accept="image/*,video/*" hidden>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M12 4l-4 4M12 4l4 4"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
             </label>
+                <button class="icon-btn" id="pastBtn" title="Past images and videos" style="display:none">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+                </button>
             <div class="version-bar-inline">
               <span class="field-label">Version</span>
               <div class="version-stepper">
@@ -755,17 +767,34 @@
         <div class="col-header"><span id="presetsColHeaderLabel">Presets</span></div>
         <div class="col-body">
           <div id="shotPresetsPanel">
-            <div class="preset-section">
-              <span class="field-label">Assets</span>
-              <button class="expr-picker-btn" id="exprPickerBtn">
-                <span class="expr-picker-thumb" id="exprPickerThumb"></span>
-                <span class="expr-picker-label" id="exprPickerLabel">None selected</span>
-                <span class="expr-picker-chevron">▸</span>
-              </button>
+            <div class="preset-row">
+              <div class="preset-section">
+                <span class="field-label">Assets</span>
+                <button class="expr-picker-btn" id="exprPickerBtn">
+                  <span class="expr-picker-thumb" id="exprPickerThumb"></span>
+                  <span class="expr-picker-label" id="exprPickerLabel">None selected</span>
+                  <span class="expr-picker-chevron">▸</span>
+                </button>
+                <div class="asset-note" id="assetNote"></div>
+              </div>
+              <div class="preset-section">
+                <span class="field-label">Look &amp; Feel</span>
+                <button class="expr-picker-btn" id="lookPickerBtn">
+                  <span class="expr-picker-thumb" id="lookPickerThumb"></span>
+                  <span class="expr-picker-label" id="lookPickerLabel">None selected</span>
+                  <span class="expr-picker-chevron">▸</span>
+                </button>
+              </div>
             </div>
-            <div class="preset-section">
-              <span class="field-label">Camera movement</span>
-              <div class="capsule-group" id="cameraMovementGroup"></div>
+            <div class="preset-row">
+              <div class="preset-section">
+                <span class="field-label">Camera angle</span>
+                <div class="select-wrap"><select class="preset-select" id="camSelect"></select></div>
+              </div>
+              <div class="preset-section">
+                <span class="field-label">Camera movement</span>
+                <div class="select-wrap"><select class="preset-select" id="moveSelect"></select></div>
+              </div>
             </div>
             <div class="preset-row">
               <div class="preset-section">
@@ -788,18 +817,6 @@
                 <span class="field-label">Duration</span>
                 <div class="select-wrap"><select class="preset-select" id="durSelect"></select></div>
                 <div class="dur-note" id="durNote">Video only</div>
-              </div>
-              <div class="preset-section">
-                <span class="field-label">Camera angle</span>
-                <div class="select-wrap"><select class="preset-select" id="camSelect"></select></div>
-              </div>
-            </div>
-            <div class="preset-section">
-              <span class="field-label">Environment</span>
-              <div class="select-wrap"><select class="preset-select" id="envSelect"></select></div>
-              <div class="add-env-input" id="addEnvInput">
-                <input type="text" id="newEnvName" placeholder="Custom environment name" maxlength="28">
-                <button id="confirmAddEnv">Add</button>
               </div>
             </div>
           </div>
@@ -921,11 +938,56 @@
     </div>
   </div>
 
+  <!-- ============ PAST IMAGES AND VIDEOS ============ -->
+  <div class="modal-overlay" id="pastModalOverlay">
+    <div class="modal-panel expr-modal-panel">
+      <h2>Past images and videos</h2>
+      <div class="expr-modal-sub">Everything made here with Runway. Tap one to add it to this shot as a new version.</div>
+      <div class="expr-grid past-grid" id="pastGrid"></div>
+      <div class="modal-actions"><button class="btn-secondary" id="pastClose">Close</button></div>
+    </div>
+  </div>
+
+  <!-- ============ LOOK & FEEL MODAL ============ -->
+  <div class="modal-overlay" id="lookModalOverlay">
+    <div class="modal-panel expr-modal-panel">
+      <div id="lookListView">
+        <h2>Look &amp; Feel</h2>
+        <div class="expr-modal-sub">One look for this shot. Its description is added to every image and video you generate.</div>
+        <div class="expr-grid" id="lookGrid"></div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="lookEditBtn">Edit this look</button>
+          <button class="btn-secondary" id="lookModalClose">Done</button>
+        </div>
+      </div>
+      <div id="lookFormView" style="display:none;">
+        <h2 id="lookFormTitle">Create a look</h2>
+        <div class="look-form">
+          <div>
+            <div class="modal-field"><label for="lookName">Name</label><input type="text" id="lookName" placeholder="e.g. Stormy oil painting" maxlength="40"></div>
+            <div class="modal-field"><label for="lookPrompt">Describe the look</label><textarea id="lookPrompt" rows="5" maxlength="1200" placeholder="Colours, light, texture, mood, style…"></textarea></div>
+            <div class="modal-field"><label for="lookAsset">Show it on an asset (optional)</label><select id="lookAsset"></select></div>
+          </div>
+          <div>
+            <div class="look-preview" id="lookPreview"></div>
+            <button class="btn-secondary" id="lookGenBtn" style="width:100%; margin-top:8px;">Generate image</button>
+            <div class="look-note" id="lookNote"></div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="lookDelete" style="margin-right:auto;">Delete</button>
+          <button class="btn-secondary" id="lookBack">Back</button>
+          <button class="btn-primary" id="lookSave">Save look</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ EXPRESSION PICKER MODAL ============ -->
   <div class="modal-overlay" id="exprModalOverlay">
     <div class="modal-panel expr-modal-panel">
       <h2>Assets</h2>
-      <div class="expr-modal-sub">Characters, things and places in this shot. Tap to pick as many as you need.</div>
+      <div class="expr-modal-sub">Characters, things and places in this shot. Tap to pick as many as you need. Their pictures are sent to Runway: a character’s sheet, or the front cover when there is no sheet.</div>
       <div class="expr-grid" id="exprGrid"></div>
       <div class="expr-add-form" id="exprAddForm">
         <div class="field">
@@ -969,7 +1031,6 @@
   const DURATIONS = [1,3,6,10];
   const CAMERA_ANGLES = ['Eye Level','Low Angle','High Angle','Overhead','Dutch Tilt','Close-Up','Wide Establishing','Tracking'];
   const CAMERA_MOVEMENTS = ['Locked','Drift Right','Drift Left','Orbit Left','Orbit Right','Dolly In','Dolly Out','Dolly Zoom'];
-  const DEFAULT_ENVIRONMENTS = ['Studio Cyc','Rooftop Urban','Warehouse','Interior Office','Night Exterior','Product Table','Green Screen Studio','Outdoor Park'];
   const STATUS_OPTIONS = [
     {id:'ready',  label:'Ready for mastering', color:'#3ECF6E', emoji:'🟢'},
     {id:'client', label:'Client approved',     color:'#FFA733', emoji:'🟠'},
@@ -992,7 +1053,22 @@
   let exprCounter = expressions.length;
   let pendingExprThumb = null;
 
-  let envPresets = DEFAULT_ENVIRONMENTS.slice();
+  // Looks: built-in ones, then the ones made here, which live on the server for every project.
+  function lookSwatch(sky, low, sun, hill, near){
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${low}"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/><circle cx="222" cy="66" r="24" fill="${sun}"/><path d="M0 130L62 66l48 46 52-60 66 70 40-34 52 48v44H0z" fill="${hill}"/><path d="M0 156q80-36 160-8t160-10v42H0z" fill="${near}"/></svg>`);
+  }
+  const LOOKS = [
+    {id:'feature-3d', name:'3D animated film', prompt:'Polished 3D animated feature film look, soft rounded forms, rich saturated colour, warm key light with gentle rim light, shallow depth of field.', thumb:lookSwatch('#4aa8e0','#ffd9a0','#fff2c4','#3f8f7a','#246a4c')},
+    {id:'storybook', name:'Watercolour storybook', prompt:'Hand-painted watercolour storybook illustration, visible paper grain, loose washes, soft edges, light ink outlines, gentle pastel colours.', thumb:lookSwatch('#cfe3e6','#f8ecd6','#f3c98b','#a9c2b0','#7f9f8c')},
+    {id:'clay', name:'Clay stop motion', prompt:'Handmade clay stop motion look, visible fingerprints and tool marks, miniature sets, soft studio lighting, tactile matte surfaces.', thumb:lookSwatch('#e7b48a','#f3d9b5','#f6efe0','#b8643f','#7b8c4a')},
+    {id:'golden', name:'Golden hour', prompt:'Cinematic golden hour, low warm sun, long shadows, glowing haze, amber highlights and soft teal shadows.', thumb:lookSwatch('#e98a3c','#ffd58a','#fff3c9','#8a4a3a','#3d2a35')},
+    {id:'mist', name:'Misty dawn', prompt:'Quiet misty dawn, layered fog between the mountains, cool blue and silver tones, soft diffused light, calm and mysterious mood.', thumb:lookSwatch('#8fa9bd','#dfe7ea','#f4f3ea','#9fb2bf','#6d8593')},
+    {id:'moonlit', name:'Moonlit magic', prompt:'Moonlit fantasy night, deep indigo sky full of stars, silver rim light, small glowing magical particles, gentle sense of wonder.', thumb:lookSwatch('#141a45','#3d4a8f','#eef1ff','#1f2a5c','#0d1233')},
+    {id:'crystal', name:'Glowing crystal cave', prompt:'Bioluminescent crystal glow, deep magenta and violet light, bright refractions, dark atmospheric surroundings, high contrast.', thumb:lookSwatch('#2a0b33','#a51d72','#ff9be0','#5a1760','#1a0722')},
+    {id:'comic', name:'Comic book ink', prompt:'Bold comic book illustration, confident black ink outlines, flat bright colours, halftone shading, dynamic graphic contrast.', thumb:lookSwatch('#ffd21f','#ff8a1f','#ffffff','#e0312f','#15151a')}
+  ];
+  let myLooks = [];
+  function lookById(id){ return myLooks.concat(LOOKS).find(l => l.id === id) || null; }
   let genTimer = null;
   let dragSrcId = null;
   let chipDragMoved = false;
@@ -1009,7 +1085,7 @@
   function freshShot(n, overrides, projAspect){
     return Object.assign({
       id:n, name:'Shot ' + String(n).padStart(2,'0'), aspect: projAspect || '16:9', duration:3,
-      environment: envPresets[0], camera:'Eye Level', cameraMovement:'Locked', prompt:'', negative:'', assets:[],
+      look:null, camera:'Eye Level', cameraMovement:'', prompt:'', negative:'', assets:[],
       useFinalFrame:false, finalFramePrompt:'', samePhotocraft:true, viewingFrame:'first', animationDirection:'',
       mode:'image', status:'draft', progress:0, versions:[], activeVersion:-1,
       finalInputMedia:null, finalVersions:[], finalActiveVersion:-1,
@@ -1027,7 +1103,7 @@
       shotCounter:2, activeShotId:1, aspect:'16:9', audioTracks:[freshAudioTrack(1,'Track 1')], audioTrackCounter:1, audioCounter:0,
       shots:[
         freshShot(1, {
-          environment:'Studio Cyc', camera:'Eye Level', mode:'video', approval:'ready',
+          camera:'Eye Level', mode:'video', approval:'ready',
           prompt:'A friendly black dragon with red horns and a red underbelly glides between waterfalls in a misty valley, soft golden light.',
           versions:[
             seedVersion('image','16:9',3,4),
@@ -1035,13 +1111,13 @@
           ],
           activeVersion:1
         }, '16:9'),
-        freshShot(2, {environment:'Rooftop Urban', camera:'Close-Up', approval:'client'}, '16:9'),
+        freshShot(2, {camera:'Close-Up', approval:'client'}, '16:9'),
       ]
     },
     {
       id:2, title:'Forest of Life Trailer', deliverable:'Trailer', date:'28 Dec 2026', user:'Jay Harwood',
       shotCounter:1, activeShotId:1, aspect:'16:9', audioTracks:[freshAudioTrack(1,'Track 1')], audioTrackCounter:1, audioCounter:0,
-      shots:[ freshShot(1, {environment:'Warehouse', camera:'Wide Establishing', approval:'agency'}, '16:9') ]
+      shots:[ freshShot(1, {camera:'Wide Establishing', approval:'agency'}, '16:9') ]
     },
   ];
 
@@ -1162,7 +1238,7 @@
       const cell = document.createElement('button');
       cell.className = 'expr-cell' + (chosen.has(ex.id) ? ' active' : '');
       cell.setAttribute('aria-pressed', chosen.has(ex.id) ? 'true' : 'false');
-      cell.innerHTML = `<div class="expr-thumb" style="background-image:url(${ex.thumb})"></div><span class="expr-name">${ex.name}</span>`;
+      cell.innerHTML = `<div class="expr-thumb" style="background-image:url(${ex.thumb})">${ex.sheet ? '<em>Sheet</em>' : ''}</div><span class="expr-name">${ex.name}</span>`;
       cell.addEventListener('click', () => {
         const sh = getActive(); if (!sh) return;
         sh.assets = sh.assets || [];
@@ -1231,7 +1307,165 @@
     const picked = ((shot && shot.assets) || []).map(exprById).filter(Boolean);
     $('#exprPickerThumb').style.backgroundImage = picked.length ? `url(${picked[0].thumb})` : 'none';
     $('#exprPickerLabel').textContent = !picked.length ? 'None selected' : picked.length === 1 ? picked[0].name : picked.length + ' selected: ' + picked.map(p => p.name).join(', ');
+    const plain = picked.filter(a => a.kind === 'character' && !a.sheet), sheets = picked.filter(a => a.sheet).length;
+    $('#assetNote').textContent = [sheets && (sheets === 1 ? 'Its character sheet is sent.' : sheets + ' character sheets are sent.').replace('Its', picked.length > 1 ? 'One' : 'Its'),
+      plain.length && 'No character sheet yet for ' + plain.map(a => a.name).join(', ') + ', so ' + (plain.length > 1 ? 'their front covers are' : 'its front cover is') + ' sent.',
+      refsOf(shot).length < picked.length && 'Some assets are sent as names only.'].filter(Boolean).join(' ');
   }
+
+  /* ================= PAST IMAGES AND VIDEOS ================= */
+  async function showPast(){
+    const grid = $('#pastGrid'); grid.textContent = 'Loading…'; $('#pastModalOverlay').style.display = 'flex';
+    try {
+      const {files} = await studio({action:'media_list'}); grid.textContent = files.length ? '' : 'Nothing has been made yet.';
+      files.forEach(f => {
+        const b = document.createElement('button'), m = document.createElement(f.kind === 'video' ? 'video' : 'img'), n = document.createElement('span');
+        b.className = 'expr-cell'; n.className = 'expr-name'; b.title = f.prompt;
+        if (f.kind === 'video') { m.muted = true; m.preload = 'metadata'; } else { m.loading = 'lazy'; m.alt = ''; }
+        m.src = f.url; n.textContent = new Date(f.at).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) + (f.kind === 'video' ? ' · Video' : ' · Image');
+        b.append(m, n); b.addEventListener('click', () => addPast(f)); grid.appendChild(b);
+      });
+    } catch (e) { grid.textContent = 'Could not load the list: ' + (e && e.message || e); }
+  }
+  async function addPast(f){
+    const shot = getActive(), final = f.kind === 'image' && isViewingFinal(shot); toast('Adding…');
+    try {
+      const blob = await fetchBlob(f.url); let gradient, videoUrl;
+      if (f.kind === 'video') { videoUrl = URL.createObjectURL(blob); const d = await new Promise(res => captureVideoFrame(videoUrl, 0, x => res(x))); gradient = d ? 'url(' + d + ')' : GRADIENTS[0]; }
+      else gradient = 'url(' + await blobToDataURL(blob) + ')';
+      const v = {mode: f.kind, aspect: f.aspect || shot.aspect, duration: f.seconds || shot.duration, gradient, videoUrl, remote: {resultUrl: f.url, flowUrl: null, prompt: f.prompt, path: f.path, jobId: f.id}};
+      if (final) { shot.finalVersions.push(v); shot.finalActiveVersion = shot.finalVersions.length - 1; }
+      else { shot.versions.push(v); shot.activeVersion = shot.versions.length - 1; }
+      $('#pastModalOverlay').style.display = 'none'; resetViewerPlayback(); renderAll(); toast('Added to ' + shot.name + ' as a new version.');
+    } catch (e) { toast('Could not add it: ' + (e && e.message || e), null, null, true); }
+  }
+  $('#pastBtn').addEventListener('click', showPast);
+  $('#pastClose').addEventListener('click', () => { $('#pastModalOverlay').style.display = 'none'; });
+  $('#pastModalOverlay').addEventListener('click', (e) => { if (e.target.id === 'pastModalOverlay') e.target.style.display = 'none'; });
+
+  /* ================= LOOK & FEEL ================= */
+  const lookDrafts = {}; // by look id, or 'new', so nothing typed is lost when the window closes
+  let lookDraft = null;
+  function lookThumb(l){ return l.thumb || lookSwatch('#3a2340','#8a2f66','#f3c0dc','#4d2450','#231427'); }
+  function renderLookPicker(){
+    const shot = getActive(), l = lookById(shot && shot.look);
+    $('#lookPickerThumb').style.backgroundImage = l ? `url("${lookThumb(l)}")` : 'none';
+    $('#lookPickerLabel').textContent = l ? l.name : 'None selected';
+  }
+  function renderLookGrid(){
+    const grid = $('#lookGrid'), shot = getActive(); grid.textContent = '';
+    const cell = (name, thumb, on, click) => {
+      const b = document.createElement('button'); b.className = 'expr-cell' + (on ? ' active' : ''); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const t = document.createElement('div'); t.className = 'expr-thumb'; if (thumb) t.style.backgroundImage = `url("${thumb}")`;
+      const n = document.createElement('span'); n.className = 'expr-name'; n.textContent = name;
+      b.append(t, n); b.addEventListener('click', click); grid.appendChild(b);
+    };
+    const head = (text) => { const h = document.createElement('div'); h.textContent = text; h.style.cssText = 'grid-column:1/-1; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim,#9a9ca3); margin-top:8px;'; grid.appendChild(h); };
+    const pick = (id) => { getActive().look = id; renderAll(); renderLookGrid(); };
+    const add = document.createElement('button'); add.className = 'expr-cell expr-add-cell'; add.id = 'lookCreateBtn';
+    add.innerHTML = '<span class="plus">+</span><span>Create your own</span>';
+    add.addEventListener('click', () => openLookForm(null));
+    head('Your looks'); myLooks.forEach(l => cell(l.name, lookThumb(l), shot.look === l.id, () => pick(l.id))); grid.appendChild(add);
+    head('Ready made'); cell('None', '', !lookById(shot.look), () => pick(null));
+    LOOKS.forEach(l => cell(l.name, l.thumb, shot.look === l.id, () => pick(l.id)));
+    $('#lookEditBtn').style.display = myLooks.some(l => l.id === shot.look) ? '' : 'none';
+  }
+  function showLookView(form){ $('#lookListView').style.display = form ? 'none' : ''; $('#lookFormView').style.display = form ? '' : 'none'; }
+  function openLookForm(look){
+    const id = look ? look.id : 'new';
+    lookDraft = lookDrafts[id] = lookDrafts[id] || {id, name: look ? look.name : '', prompt: look ? look.prompt : '', asset: '', thumb: look ? look.thumb : '', path: look ? look.path : null, busy: false, note: ''};
+    const sel = $('#lookAsset'); sel.textContent = '';
+    sel.add(new Option('No asset', ''));
+    ASSET_KINDS.forEach(([kind, label]) => {
+      const g = document.createElement('optgroup'); g.label = label;
+      expressions.filter(e => e.kind === kind).forEach(e => g.appendChild(new Option(e.name, e.id)));
+      if (g.children.length) sel.appendChild(g);
+    });
+    $('#lookName').value = lookDraft.name; $('#lookPrompt').value = lookDraft.prompt; sel.value = lookDraft.asset;
+    $('#lookFormTitle').textContent = look ? 'Edit look' : 'Create a look';
+    $('#lookDelete').style.display = look ? '' : 'none'; $('#lookDelete').textContent = 'Delete';
+    showLookView(true); renderLookDraft();
+  }
+  function renderLookDraft(){
+    const d = lookDraft; if (!d) return;
+    const pv = $('#lookPreview');
+    pv.style.backgroundImage = d.thumb && !d.busy ? `url("${d.thumb}")` : 'none';
+    pv.textContent = d.busy ? 'Generating…' : d.thumb ? '' : 'Your image appears here';
+    $('#lookGenBtn').textContent = d.busy ? 'Generating…' : d.thumb ? 'Generate again' : 'Generate image';
+    $('#lookGenBtn').disabled = d.busy || !d.prompt.trim();
+    $('#lookSave').disabled = d.busy || !!d.saving || !d.prompt.trim() || !d.name.trim();
+    $('#lookSave').textContent = d.saving ? 'Saving…' : 'Save look';
+    $('#lookNote').textContent = d.note || 'Costs about 4 cents of Runway credit. You can also save without an image.';
+  }
+  [['#lookName','name'],['#lookPrompt','prompt'],['#lookAsset','asset']].forEach(([sel, key]) => $(sel).addEventListener('input', (e) => { lookDraft[key] = e.target.value; renderLookDraft(); }));
+  // Draws a picture smaller, as a JPEG. The pictures are kept with the looks and sent to Runway, so they need to be small.
+  async function smallJpeg(src, w){
+    const im = new Image(); im.src = src; await im.decode();
+    const k = Math.min(1, w / im.naturalWidth), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .85);
+  }
+  async function generateLookImage(){
+    const d = lookDraft; if (d.busy) return;
+    d.busy = true; d.note = ''; renderLookDraft();
+    try {
+      if (!SA) throw new Error('Images for looks work on the published Dragon Studio site only.');
+      const a = exprById(d.asset), hasPicture = a && (a.sheet || !a.thumb.startsWith('data:image/svg'));
+      const place = a && a.kind === 'environment';
+      const what = !a ? 'A dragon flying over a mountain valley.' : hasPicture ? (place ? 'The place shown in @asset.' : a.name + ', exactly the one shown in @asset, in a fitting setting.') : a.name + '.';
+      const prompt = what + ' Look and feel: ' + d.prompt.trim() + (hasPicture ? ' Take only the ' + (place ? 'place' : 'subject') + ' from @asset and use the look and feel described here.' + (a.sheet ? ' @asset is a character sheet: show the character in a scene, not as a sheet.' : '') : '') + ' No text or lettering.';
+      const start = await studio({action:'image', prompt, aspect_ratio:'16:9', references: hasPicture ? [{uri: await smallJpeg(a.sheet || a.thumb, 1280), tag:'asset'}] : []});
+      const st = await saWait('image', start.id, prompt);
+      const url = URL.createObjectURL(await fetchBlob(st.url));
+      try { d.thumb = await smallJpeg(url, 640); } finally { URL.revokeObjectURL(url); }
+      d.path = st.path;
+      if ($('#lookModalOverlay').style.display !== 'flex' || lookDraft !== d) toast('The image for your look is ready. Open Look & Feel to save it.');
+    } catch (e) { d.note = 'The image could not be made.'; toast(e && e.message || String(e), null, null, true); }
+    d.busy = false; renderLookDraft();
+  }
+  async function loadLooks(){
+    try { const {project} = await studio({action:'project_load', id:LOOKS_ID}); myLooks = (project && project.data && project.data.looks) || []; if (currentProject()) renderAll(); }
+    catch (e) { toast('Could not load your saved looks: ' + (e && e.message || e), null, null, true); }
+  }
+  // Reads the list again right before writing, so that a look saved in another tab stays.
+  async function writeLooks(change){
+    if (!SA) { myLooks = change(myLooks); return; }
+    const {project} = await studio({action:'project_load', id:LOOKS_ID});
+    const looks = change((project && project.data && project.data.looks) || []);
+    await studio({action:'project_save', id:LOOKS_ID, name:'Looks', data:{looks}});
+    myLooks = looks;
+  }
+  async function saveLook(){
+    const d = lookDraft, shot = getActive(), isNew = d.id === 'new';
+    const look = {id: isNew ? 'look-' + Date.now().toString(36) : d.id, name: d.name.trim(), prompt: d.prompt.trim(), thumb: d.thumb || '', path: d.path || null};
+    d.saving = true; renderLookDraft();
+    try {
+      await writeLooks(list => list.some(l => l.id === look.id) ? list.map(l => l.id === look.id ? look : l) : list.concat(look));
+      delete lookDrafts[d.id];
+      if (isNew && shot) shot.look = look.id;
+      renderAll();
+      if (lookDraft === d) { lookDraft = null; showLookView(false); renderLookGrid(); }
+      toast('Look saved. You can use it in any shot.');
+    } catch (e) { d.saving = false; renderLookDraft(); toast('The look was not saved: ' + (e && e.message || e), null, null, true); }
+  }
+  async function deleteLook(){
+    const d = lookDraft, b = $('#lookDelete');
+    if (b.textContent === 'Delete') { b.textContent = 'Press again to delete'; return; }
+    try {
+      await writeLooks(list => list.filter(l => l.id !== d.id));
+      delete lookDrafts[d.id]; lookDraft = null; renderAll(); showLookView(false); renderLookGrid();
+    } catch (e) { toast('The look was not deleted: ' + (e && e.message || e), null, null, true); }
+  }
+  function closeLookModal(){ $('#lookModalOverlay').style.display = 'none'; }
+  $('#lookPickerBtn').addEventListener('click', () => { showLookView(false); renderLookGrid(); $('#lookModalOverlay').style.display = 'flex'; });
+  $('#lookModalClose').addEventListener('click', closeLookModal);
+  $('#lookModalOverlay').addEventListener('click', (e) => { if (e.target.id === 'lookModalOverlay') closeLookModal(); });
+  $('#lookEditBtn').addEventListener('click', () => openLookForm(lookById(getActive().look)));
+  $('#lookBack').addEventListener('click', () => { lookDraft = null; showLookView(false); renderLookGrid(); });
+  $('#lookGenBtn').addEventListener('click', generateLookImage);
+  $('#lookSave').addEventListener('click', saveLook);
+  $('#lookDelete').addEventListener('click', deleteLook);
 
   /* ================= SEQUENCE / PROGRAM VIEWER ================= */
   function formatMinSec(s){ const m = Math.floor(s/60), sec = Math.floor(s%60); return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`; }
@@ -2367,16 +2601,20 @@
     return urls[0] || (start && start.url) || null;
   }
   // Front covers from Dragon World. This site is public, so the pictures are encrypted; the key comes from the server, after the passcode.
-  const COVERS_ID = 'asset-covers';
+  const COVERS_ID = 'asset-covers', LOOKS_ID = 'studio-looks';
+  let coversReady = Promise.resolve();
   async function loadCovers(){
     try {
       const {project} = await studio({action:'project_load', id:COVERS_ID});
       if (!project) return;
       const raw = Uint8Array.from(atob(project.data.key), c => c.charCodeAt(0));
       const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-      const buf = await (await fetchBlob('assets/covers.bin')).arrayBuffer();
-      const covers = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, key, buf.slice(12))));
-      expressions.forEach(a => { if (covers[a.id]) a.thumb = covers[a.id]; });
+      const read = async (file) => {
+        const buf = await (await fetchBlob(file)).arrayBuffer();
+        return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, key, buf.slice(12))));
+      };
+      const [covers, sheets] = await Promise.all([read('assets/covers.bin'), read('assets/sheets.bin')]);
+      expressions.forEach(a => { if (covers[a.id]) a.thumb = covers[a.id]; if (sheets[a.id]) a.sheet = sheets[a.id]; });
       if (currentProject()) renderExpressionPicker();
       if ($('#exprModalOverlay').style.display === 'flex') renderExprGrid();
     } catch (e) { toast('Could not load the asset pictures: ' + (e && e.message || e), null, null, true); }
@@ -2430,13 +2668,17 @@
   });
   $('#cloudOpenBtn').addEventListener('click', async () => {
     try {
-      const list = (await studio({action:'project_list'})).projects.filter(x => x.id !== COVERS_ID);
+      const list = (await studio({action:'project_list'})).projects.filter(x => x.id !== COVERS_ID && x.id !== LOOKS_ID);
       if (!list.length) { toast('No saved projects yet.'); return; }
       const pick = window.prompt('Open which project? Type a number:\n' + list.map((x, i) => (i + 1) + '. ' + x.name).join('\n'));
       const item = list[parseInt(pick, 10) - 1]; if (!item) return;
       toast('Loading…');
       const {project} = await studio({action:'project_load', id:item.id});
       const p = project.data; p.cloudId = project.id;
+      (p.shots || []).forEach(sh => {
+        if (!('environment' in sh)) return;
+        [sh].concat((sh.versions || []).concat(sh.finalVersions || []).map(v => v.snapshot).filter(Boolean)).forEach(o => { delete o.environment; if (o.cameraMovement === 'Locked') o.cameraMovement = ''; });
+      });
       const jobs = []; hydrate(p, jobs); await Promise.all(jobs);
       p.id = projects.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
       projects.push(p);
@@ -2447,10 +2689,10 @@
   (async () => {
     try { ELmcp = (window.claude && window.claude.use) ? await window.claude.use('mcp') : null; } catch (e) { ELmcp = null; }
     if (!ELmcp) {
-      SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = '';
+      SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = ''; $('#pastBtn').style.display = '';
       try {
         const p = await studio({action:'ping'});
-        saReady = true; setBadge(); loadCovers();
+        saReady = true; setBadge(); coversReady = loadCovers(); loadLooks();
         if (!p.runway) toast('Server is up but the Runway key is not set on it yet, so images and video will not work.', null, null, true);
         if (!p.elevenlabs) toast('Server is up but the ElevenLabs key is not set on it yet.', null, null, true);
         else loadVoices();
@@ -3018,26 +3260,13 @@
     $('#durSelect').disabled = shot.mode === 'image';
     $('#durNote').style.display = shot.mode === 'image' ? 'block' : 'none';
   }
-  function renderEnvSelect(){
-    const shot = getActive();
-    const opts = envPresets.map(env => `<option value="${env}" ${shot.environment === env ? 'selected' : ''}>${env}</option>`).join('');
-    $('#envSelect').innerHTML = opts + `<option value="__add__">+ Add custom…</option>`;
-  }
   function renderCamSelect(){
     const shot = getActive();
     $('#camSelect').innerHTML = CAMERA_ANGLES.map(cam => `<option value="${cam}" ${shot.camera === cam ? 'selected' : ''}>${cam}</option>`).join('');
   }
-  function renderCameraMovementGroup(){
-    const shot = getActive();
-    const group = $('#cameraMovementGroup');
-    group.innerHTML = '';
-    CAMERA_MOVEMENTS.forEach(mv => {
-      const btn = document.createElement('button');
-      btn.className = 'capsule-btn' + (shot.cameraMovement === mv ? ' active' : '');
-      btn.textContent = mv;
-      btn.addEventListener('click', () => { getActive().cameraMovement = mv; renderCameraMovementGroup(); });
-      group.appendChild(btn);
-    });
+  function renderMoveSelect(){
+    const mv = getActive().cameraMovement || '';
+    $('#moveSelect').innerHTML = [''].concat(CAMERA_MOVEMENTS).map(m => `<option value="${m}" ${mv === m ? 'selected' : ''}>${m || '--'}</option>`).join('');
   }
 
   function formatTc(seconds){
@@ -3172,7 +3401,7 @@
       statusEl.classList.add('rendering');
     } else if (cv) {
       const idx = frameActiveIndex(shot), total = frameVersions(shot).length;
-      statusEl.textContent = `V${idx + 1}/${total} · ${cv.mode === 'video' ? 'Video' : 'Image'} · ${shot.environment} · ${shot.camera}`;
+      statusEl.textContent = `V${idx + 1}/${total} · ${cv.mode === 'video' ? 'Video' : 'Image'} · ${shot.camera}${lookById(shot.look) ? ' · ' + lookById(shot.look).name : ''}`;
       statusEl.classList.remove('rendering');
     } else {
       statusEl.textContent = 'Draft — not yet generated';
@@ -3200,7 +3429,7 @@
     renderAudioMixer();
     renderSequencePanel();
     renderStatusSelect(); renderArSelect(); renderDurSelect();
-    renderEnvSelect(); renderCamSelect(); renderCameraMovementGroup(); renderExpressionPicker();
+    renderCamSelect(); renderMoveSelect(); renderExpressionPicker(); renderLookPicker();
     renderViewer(); renderVersionBar(); renderTitleSafe(); renderUploadBtn();
     renderPromptCol(); renderMasterBar();
   }
@@ -3270,19 +3499,7 @@
   });
   $('#durSelect').addEventListener('change', (e) => { getActive().duration = Number(e.target.value); renderAll(); });
   $('#camSelect').addEventListener('change', (e) => { getActive().camera = e.target.value; renderAll(); });
-  $('#envSelect').addEventListener('change', (e) => {
-    if (e.target.value === '__add__') { $('#addEnvInput').classList.add('open'); $('#newEnvName').focus(); renderEnvSelect(); return; }
-    getActive().environment = e.target.value; renderAll();
-  });
-  $('#confirmAddEnv').addEventListener('click', addCustomEnv);
-  $('#newEnvName').addEventListener('keydown', (e) => { if (e.key === 'Enter') addCustomEnv(); });
-  function addCustomEnv(){
-    const input = $('#newEnvName'); const val = input.value.trim();
-    if (!val) return;
-    if (!envPresets.includes(val)) envPresets.push(val);
-    getActive().environment = val; input.value = '';
-    $('#addEnvInput').classList.remove('open'); renderAll();
-  }
+  $('#moveSelect').addEventListener('change', (e) => { getActive().cameraMovement = e.target.value; });
 
   $('#titleSafeBtn').addEventListener('click', () => { const shot = getActive(); shot.titleSafe = !shot.titleSafe; renderTitleSafe(); });
 
@@ -3344,17 +3561,34 @@
     e.target.value = '';
   });
 
+  // The pictures that go along with a shot: characters first, 8 at most. Drawn placeholders are not sent.
+  function refsOf(shot){
+    const order = {character:0, environment:1};
+    return ((shot && shot.assets) || []).map(exprById).filter(a => a && (a.sheet || !a.thumb.startsWith('data:image/svg')))
+      .sort((a, b) => (order[a.kind] ?? 2) - (order[b.kind] ?? 2)).slice(0, 8);
+  }
+  function refWords(shot, mode, look){
+    const refs = refsOf(shot), n = (i) => mode === 'video' ? 'Reference picture ' + (i + 1) : '@ref' + (i + 1);
+    if (!refs.length) return '';
+    return refs.map((a, i) => n(i) + (a.sheet ? ` is the character sheet of ${a.name}, drawn from several sides. Match its design, colours and proportions exactly, as a living part of the scene and never as a sheet.`
+      : a.kind === 'character' ? ` shows ${a.name}. Match its design, colours and proportions exactly and leave out what is around it in that picture.`
+      : a.kind === 'environment' ? ` shows the place, ${a.name}. Use its landscape, colours and buildings, seen from this shot's camera, without any creature in it.`
+      : ` shows ${a.name}. Match its design.`)).join(' ') + ' ' +
+      (look ? 'Take the designs from the reference pictures and the art style from the look and feel.' : `Make everything in the same art style as ${mode === 'video' ? 'reference picture 1' : '@ref1'}, not like a photograph.`);
+  }
   function buildShotPrompt(shot, mode, targetFinal){
     const parts = [];
     const base = targetFinal ? (shot.samePhotocraft && !shot.finalFramePrompt ? shot.prompt : shot.finalFramePrompt) : shot.prompt;
     parts.push((base || '').trim());
     if (mode === 'video' && shot.animationDirection) parts.push('Motion: ' + shot.animationDirection.trim());
-    if (shot.environment) parts.push('Setting: ' + shot.environment + '.');
-    if (shot.camera) parts.push('Camera: ' + shot.camera + (shot.cameraMovement && shot.cameraMovement !== 'Locked' ? ', ' + shot.cameraMovement : '') + '.');
+    if (shot.camera) parts.push('Camera: ' + shot.camera + (shot.cameraMovement ? ', ' + (shot.cameraMovement === 'Locked' ? 'locked off, no camera movement' : shot.cameraMovement) : '') + '.');
     const picked = (shot.assets || []).map(exprById).filter(Boolean);
     const who = picked.filter(p => p.kind !== 'environment').map(p => p.name), where = picked.filter(p => p.kind === 'environment').map(p => p.name);
     if (who.length) parts.push('In the frame: ' + who.join(', ') + '.');
     if (where.length) parts.push('Place: ' + where.join(', ') + '.');
+    const look = lookById(shot.look);
+    if (look) parts.push('Look and feel: ' + look.prompt);
+    if (SA) parts.push(refWords(shot, mode, look));
     if (shot.negative) parts.push('Avoid: ' + shot.negative.trim());
     return parts.filter(Boolean).join(' ');
   }
@@ -3363,8 +3597,10 @@
     const shot = getActive();
     if (shot.status === 'generating') return;
     const targetFinal = mode === 'image' && isViewingFinal(shot);
-    const prompt = buildShotPrompt(shot, mode, targetFinal);
-    if (!prompt.replace(/Setting:.*|Camera:.*/g, '').trim()) { toast('Write a prompt for this shot first.'); return; }
+    await coversReady;
+    const prompt = buildShotPrompt(shot, mode, targetFinal), refs = refsOf(shot);
+    const pictures = () => Promise.all(refs.map(async (a, i) => ({uri: await smallJpeg(a.sheet || a.thumb, 1280), tag: 'ref' + (i + 1)})));
+    if (!buildShotPrompt({prompt: shot.prompt, finalFramePrompt: shot.finalFramePrompt, samePhotocraft: shot.samePhotocraft, animationDirection: shot.animationDirection}, mode, targetFinal)) { toast('Write a prompt for this shot first.'); return; }
     const isVideo = mode === 'video';
     const tool = isVideo ? 'creative_generate_video' : 'creative_generate_image';
     const input = isVideo
@@ -3396,7 +3632,7 @@
       }, 300);
       let start, st, resultUrl, saMedia = null;
       if (SA) {
-        start = await studio(isVideo ? {action:'video', quote_id: pendingVideoQuote} : {action:'image', prompt, aspect_ratio: shot.aspect});
+        start = await studio(isVideo ? {action:'video', quote_id: pendingVideoQuote, references: await pictures()} : {action:'image', references: await pictures(), prompt, aspect_ratio: shot.aspect});
         st = await saWait(isVideo ? 'video' : 'image', start.id, prompt);
         resultUrl = st.url;
         const blob = await fetchBlob(st.url);
@@ -3421,7 +3657,7 @@
         remote: {resultUrl, flowUrl: (start && start.url) || null, prompt, path: (SA && st) ? st.path : undefined},
         snapshot: {
           prompt: targetFinal ? shot.finalFramePrompt : shot.prompt,
-          negative: shot.negative, environment: shot.environment, camera: shot.camera,
+          negative: shot.negative, look: shot.look || null, camera: shot.camera,
           cameraMovement: shot.cameraMovement, assets: (shot.assets || []).slice(),
           animationDirection: shot.animationDirection
         }
@@ -3446,7 +3682,7 @@
     if (targetFinal) { if (s.prompt !== undefined) shot.finalFramePrompt = s.prompt; }
     else { if (s.prompt !== undefined) shot.prompt = s.prompt; }
     if (s.negative !== undefined) shot.negative = s.negative;
-    if (s.environment !== undefined) shot.environment = s.environment;
+    if (s.look !== undefined) shot.look = s.look;
     if (s.camera !== undefined) shot.camera = s.camera;
     if (s.cameraMovement !== undefined) shot.cameraMovement = s.cameraMovement;
     if (s.assets !== undefined) shot.assets = s.assets.slice();
