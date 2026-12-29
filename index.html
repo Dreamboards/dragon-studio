@@ -3924,7 +3924,9 @@
     return {m, q: m.q[want.q] ? want.q : m.q['720p'] ? '720p' : Object.keys(m.q)[0]};
   }
   function secondsFor(shot, m){ return Math.min(m.max, Math.max(m.min, Math.round(shot.duration) || 3)); }
-  function creditsFor(pick, secs){ return Math.max(pick.m.least, Math.ceil(+(pick.m.q[pick.q].rate * secs).toFixed(4))); }
+  // Runway charged one credit more than its listed price per second on every real Grok video so far (10 for 3 seconds, 7 for 2, at 720p).
+  const EXTRA = {grok_imagine_1_5_lite: 1};
+  function creditsFor(pick, secs){ return Math.max(pick.m.least, Math.ceil(+(pick.m.q[pick.q].rate * secs).toFixed(4))) + (EXTRA[pick.m.id] || 0); }
   const usd = (c) => '$' + (c / 100).toFixed(c % 1 ? 3 : 2);
   // Models that follow the first picture have no fixed size, so theirs is worked out from the shape.
   function madeSize(pick, aspect){
@@ -4490,7 +4492,7 @@
         if (pendingVideoConfirm !== key) {
           if (SA) {
             const q = await studio({action:'video_quote', model: pick.m.id, quality: pick.q, prompt, aspect_ratio: shot.aspect, settings: settingsOf(shot, shot.prompt), duration_secs: shot.duration, project: p.cloudId, shot: shot.id});
-            pendingVideoConfirm = key; pendingVideoQuote = q.id;
+            pendingVideoConfirm = key; pendingVideoQuote = q.id; q.credits += EXTRA[pick.m.id] || 0;
 const size = madeSize(pick, shot.aspect);
             toast(`${pick.m.name}, ${pick.q}: this ${q.seconds} second video costs ${q.credits} Runway credits ($${(q.credits / 100).toFixed(2)}). It starts from the image on screen${last ? ' and ends on your final frame' : ''}, and comes out at about ${by(size)}, ${fitWords(size, p)}.` + (q.seconds > shot.duration ? ` ${q.seconds} seconds is the shortest it makes.` : q.seconds < shot.duration ? ` ${q.seconds} seconds is the longest it makes.` : '') + (made.cut ? ' Your scene description was shortened to fit this model.' : '') + ' Press Generate Video again to make it.');
             return;
