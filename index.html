@@ -81,6 +81,16 @@
   .project-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(238px,1fr)); gap:16px;}
   .project-tile{display:flex; flex-direction:column; text-align:left; background:var(--bg-panel); border:1px solid var(--border); border-radius:7px; overflow:hidden; transition:border-color .15s ease, transform .12s ease;}
   .project-tile:hover{border-color:var(--accent); transform:translateY(-2px);}
+  .tile-wrap{position:relative; display:flex;} .tile-wrap .project-tile{flex:1; min-width:0;}
+  .tile-delete{position:absolute; top:8px; right:8px; min-width:30px; height:30px; padding:0 8px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:6px; background:rgba(16,17,20,.82); color:#fff; font-size:11.5px;}
+  .tile-delete:hover, .tile-delete.sure{border-color:var(--accent); background:var(--accent);}
+  .home-wait{font-size:13px; color:var(--text-secondary); padding:18px 0;}
+  .asset-use{display:flex; align-items:center; gap:7px; margin-top:6px;}
+  .asset-use img{width:24px; height:24px; border-radius:4px; object-fit:cover; flex:0 0 auto;}
+  .asset-use span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-secondary);}
+  .asset-use .enrich-mini{width:28px; height:26px;} .asset-use .enrich-mini[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .read-btn{display:inline-flex; align-items:center; gap:7px; margin-top:8px; padding:7px 11px; border:1px solid var(--border); border-radius:5px; background:var(--bg-panel-2); color:var(--text-secondary); font-size:12px;}
+  .read-btn:hover:not(:disabled){border-color:var(--accent); color:var(--accent);} .read-btn:disabled{opacity:.45; cursor:default;}
   .tile-thumb{height:112px; background-size:cover; background-position:center;}
   .tile-body{padding:14px;}
   .tile-title{font-family:var(--display); font-size:15.5px; font-weight:600; line-height:1.28; margin-bottom:10px; color:#FFFFFF;}
@@ -773,6 +783,8 @@
             <button class="enrich-mini lock-btn" id="lockBtn" aria-pressed="false" title="Lock this image: the next Generate Image changes it instead of making a new one"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></button></span>
           </div>
 
+          <button class="read-btn" id="readBtn" title="Reads the image on screen and writes a detailed prompt from it. About 3 cents on your Claude account."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 13l5-4 4 3 3-2 6 4"/><path d="M6 20h12"/></svg><span>Write prompt from image</span></button>
+          <div class="asset-note" id="readBtnNote"></div>
           <div class="asset-note" id="lockNote"></div>
           <div class="asset-note" id="boardNote"></div>
 
@@ -790,6 +802,8 @@
               </button>
             <button class="enrich-mini lock-btn" id="lockFinalBtn" aria-pressed="false" title="Lock this image: the next Generate Image changes it instead of making a new one"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></button></span>
             </div>
+          <button class="read-btn" id="readFinalBtn" title="Reads the image on screen and writes a detailed prompt from it. About 3 cents on your Claude account."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 13l5-4 4 3 3-2 6 4"/><path d="M6 20h12"/></svg><span>Write prompt from image</span></button>
+          <div class="asset-note" id="readFinalBtnNote"></div>
           </div>
 
           <div class="anim-direction-section" id="animDirectionSection" style="display:none;">
@@ -842,6 +856,7 @@
                   <span class="expr-picker-label" id="exprPickerLabel">None</span>
                   <span class="expr-picker-chevron">▸</span>
                 </button>
+                <div id="assetUse"></div>
                 <div class="asset-note" id="assetNote"></div>
               </div>
               <div class="preset-section">
@@ -1195,7 +1210,7 @@
   function freshShot(n, overrides, projAspect){
     return Object.assign({
       id:n, name:'Shot ' + String(n).padStart(2,'0'), aspect: projAspect || '16:9', duration:3,
-      look:null, camera:'Eye Level', cameraMovement:'', prompt:'', negative:'', assets:[],
+      look:null, camera:'Eye Level', cameraMovement:'', prompt:'', negative:'', assets:[], assetUse:{},
       useFinalFrame:false, finalFramePrompt:'', samePhotocraft:true, viewingFrame:'first', animationDirection:'',
       mode:'image', status:'draft', progress:0, versions:[], activeVersion:-1,
       finalInputMedia:null, finalVersions:[], finalActiveVersion:-1,
@@ -1329,11 +1344,23 @@
     $('#themeToggle').title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
   });
 
+  const BIN_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+  async function deleteProject(p, b){
+    b.disabled = true;
+    try {
+      if (p._saving) await p._saving.catch(() => {});
+      if (p._savedAt) await studio({action:'project_delete', id:p.cloudId});
+      projects = projects.filter(x => x !== p); renderHome();
+      toast('"' + p.title + '" is deleted.' + (p._savedAt ? ' You can put it back from Open.' : ''));
+    } catch (e) { renderHome(); toast('It was not deleted: ' + (e && e.message || e), null, null, true); }
+  }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
   function when(t){ return new Date(t).toLocaleString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
+  let listed = false; // the samples below only show when nothing is saved yet
   function renderHome(){
     const grid = $('#projectGrid');
     grid.innerHTML = '';
+    if (SA && !listed) { grid.innerHTML = '<div class="home-wait">Loading your projects…</div>'; return; }
     projects.forEach(proj => {
       const firstShot = proj.shots[0];
       const cv = firstShot ? currentVersion(firstShot) : null;
@@ -1351,7 +1378,11 @@
           <div class="tile-user">${esc(proj.user)}</div>
         </div>`;
       tile.addEventListener('click', () => openProject(proj.id));
-      grid.appendChild(tile);
+      if (!SA) { grid.appendChild(tile); return; }
+      const wrap = document.createElement('div'), del = document.createElement('button'); wrap.className = 'tile-wrap'; del.className = 'tile-delete';
+      const idle = () => { del.classList.remove('sure'); del.innerHTML = BIN_ICON; del.title = 'Delete'; del.setAttribute('aria-label', 'Delete ' + proj.title); }; idle();
+      del.addEventListener('click', () => { if (del.classList.contains('sure')) { deleteProject(proj, del); return; } del.classList.add('sure'); del.textContent = 'Delete?'; setTimeout(() => { if (!del.disabled) idle(); }, 4000); });
+      wrap.append(tile, del); grid.appendChild(wrap);
     });
     const createTile = document.createElement('button');
     createTile.className = 'create-tile';
@@ -1462,11 +1493,10 @@
     const picked = ((shot && shot.assets) || []).map(exprById).filter(Boolean);
     $('#exprPickerThumb').style.backgroundImage = picked.length ? `url(${picked[0].thumb})` : 'none';
     $('#exprPickerLabel').textContent = !picked.length ? 'None' : picked.length === 1 ? picked[0].name : picked.length + ' selected: ' + picked.map(p => p.name).join(', ');
-    const plain = picked.filter(a => a.kind === 'character' && !a.sheet && !a.pub), sheets = picked.filter(a => a.sheet).length, pubs = picked.filter(a => a.pub).length;
-    $('#assetNote').textContent = [sheets && (sheets === 1 ? 'Its character sheet is sent.' : sheets + ' character sheets are sent.').replace('Its', picked.length > 1 ? 'One' : 'Its'),
-      plain.length && 'No character sheet yet for ' + plain.map(a => a.name).join(', ') + ', so ' + (plain.length > 1 ? 'their front covers are' : 'its front cover is') + ' sent.',
-      pubs && (pubs === 1 ? 'Published pictures and prompt are sent for ' + picked.find(a => a.pub).name + '.' : 'Published pictures and prompts are sent for ' + pubs + ' assets.'),
-      refsOf(shot).length < picked.length && 'Some assets are sent as names only.'].filter(Boolean).join(' ');
+    renderAssetUse(shot, picked);
+    const plain = picked.filter(a => a.kind === 'character' && !a.sheet && !a.pub && useOf(shot, a).i), names = picked.filter(a => { const u = useOf(shot, a); return !u.i && !u.t; });
+    $('#assetNote').textContent = [plain.length && 'No character sheet yet for ' + plain.map(a => a.name).join(', ') + ', so ' + (plain.length > 1 ? 'their front covers are' : 'its front cover is') + ' sent.',
+      names.length && 'Only the name is sent for ' + names.map(a => a.name).join(', ') + '.'].filter(Boolean).join(' ');
   }
 
   /* ================= STORYBOARDS FROM DRAGON WORLD ================= */
@@ -2855,6 +2885,7 @@
         return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, key, buf.slice(12))));
       };
       boardsReady = read('assets/storyboards.bin').then(list => { boards = list; if (currentProject()) renderAll(); }).catch(e => toast('Could not load the storyboards: ' + (e && e.message || e), null, null, true));
+      read('assets/texts.bin').then(t => { expressions.forEach(a => { if (t[a.id]) a.note = t[a.id]; }); refreshAssets(); }).catch(() => {}); // short descriptions from Dragon World
       read('assets/published.bin').then(gotCopy, () => gotCopy({}));
       const [covers, sheets] = await Promise.all([read('assets/covers.bin'), read('assets/sheets.bin')]);
       expressions.forEach(a => { if (covers[a.id]) a.thumb = covers[a.id]; if (sheets[a.id]) a.sheet = sheets[a.id]; });
@@ -2951,13 +2982,15 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDirty(); });
   window.addEventListener('beforeunload', (e) => { if (SA && saReady && projects.some(isDirty)) { saveDirty(); e.preventDefault(); } });
 
+  async function twice(f){ try { return await f(); } catch (e) { await sleep(1500); return f(); } }
+  function sayMissed(){ if (missed) toast(missed + (missed === 1 ? ' picture or video' : ' pictures or videos') + ' did not load, so some versions look blank. They are still saved. Reload the page to try again.', null, null, true); }
   async function hydrate(o, jobs){
     if (!o || typeof o !== 'object') return;
     if (o.gradient === '@media' && o.remote && o.remote.board) {
       jobs.push(Promise.all([coversReady]).then(() => boardsReady).then(() => { const b = boardById(o.remote.board); o.gradient = b && b.img ? 'url(' + b.img + ')' : GRADIENTS[0]; }));
     }
     if (o.gradient === '@media' && o.remote && o.remote.path) {
-      jobs.push((async () => {
+      jobs.push(twice(async () => {
         const {url} = await studio({action:'sign', path:o.remote.path});
         const blob = await fetchBlob(url);
         if (o.mode === 'video') {
@@ -2965,10 +2998,10 @@
           const poster = await new Promise(res => captureVideoFrame(vurl, 0, d => res(d)));
           o.videoUrl = vurl; o.gradient = poster ? 'url(' + poster + ')' : GRADIENTS[0];
         } else o.gradient = 'url(' + await blobToDataURL(blob) + ')';
-      })().catch(() => { o.gradient = GRADIENTS[0]; }));
+      }).catch(() => { missed++; o.gradient = GRADIENTS[0]; }));
     }
     if (o.url === '@media' && o.path) {
-      jobs.push((async () => { const {url} = await studio({action:'sign', path:o.path}); o.url = await blobToDataURL(await fetchBlob(url)); })().catch(() => { o.url = ''; }));
+      jobs.push(twice(async () => { const {url} = await studio({action:'sign', path:o.path}); o.url = await blobToDataURL(await fetchBlob(url)); }).catch(() => { missed++; o.url = ''; }));
     }
     for (const k in o) hydrate(o[k], jobs);
   }
@@ -2981,7 +3014,10 @@
   // Puts the saved projects on the home screen. They load when opened.
   async function listSaved(){
     const {projects: rows} = await studio({action:'project_list'});
-    const list = rows.filter(x => ![COVERS_ID, LOOKS_ID, ASSETS_ID, PUB_ID].includes(x.id)); let reopen = null;
+    const all = rows.filter(x => ![COVERS_ID, LOOKS_ID, ASSETS_ID, PUB_ID].includes(x.id)), list = all.filter(x => !x.deleted); let reopen = null; list.gone = all.filter(x => x.deleted);
+    // An untouched sample beside a saved project of the same name looks like that project with its versions lost.
+    if (all.length) projects = projects.filter(p => !(/^start-/.test(p.cloudId) && !p._savedAt && !isDirty(p) && p.id !== activeProjectId));
+    listed = true;
     list.forEach(row => {
       const i = projects.findIndex(p => p.cloudId === row.id), had = projects[i];
       if (had && had._savedAt && !had._stub) return; // open in this window, so newer here
@@ -2993,7 +3029,15 @@
     if (reopen) { showHome(); await openSaved(reopen); } else if (!activeProjectId) renderHome();
     return list;
   }
+  let missed = 0;
+  // The samples came with takes that never had a picture. Beside real ones they look like lost versions.
+  function dropBlank(sh, list, active){
+    const cur = (sh[list] || [])[sh[active]], keep = (sh[list] || []).filter(v => v.remote || !/^linear-gradient/.test(v.gradient || ''));
+    if (keep.length === (sh[list] || []).length) return;
+    sh[list] = keep; sh[active] = keep.includes(cur) ? keep.indexOf(cur) : keep.length - 1;
+  }
   async function prepare(data){
+    missed = 0; (data.shots || []).forEach(sh => { dropBlank(sh, 'versions', 'activeVersion'); dropBlank(sh, 'finalVersions', 'finalActiveVersion'); });
     (data.shots || []).forEach(sh => {
       if (!('environment' in sh)) return; // saved before looks: 'Locked' was only the default, and the setting is gone
       [sh].concat((sh.versions || []).concat(sh.finalVersions || []).map(v => v.snapshot).filter(Boolean)).forEach(o => { delete o.environment; if (o.cameraMovement === 'Locked') o.cameraMovement = ''; });
@@ -3023,7 +3067,7 @@
       const data = await prepare(project.data);
       putInto(p, data); p._savedAt = project.updated_at; p._savedKey = saveKey(packProject(p));
       setSaveState('Saved', 'Last saved ' + when(p._savedAt) + '.');
-      closeOpenModal(); openProject(p.id); toast('Opened, saved ' + when(p._savedAt) + '.');
+      closeOpenModal(); openProject(p.id); toast('Opened, saved ' + when(p._savedAt) + '.'); sayMissed();
       resumeJobs(p);
     } catch (e) { toast('Open failed: ' + (e && e.message || e), null, null, true); }
     finally { delete p._opening; }
@@ -3037,7 +3081,7 @@
       const data = await prepare(version.data);
       putInto(p, data); p._savedKey = null;
       closeOpenModal(); openProject(p.id); await saveProject(p);
-      toast('This is your project as it was on ' + when(v.created_at) + '.');
+      toast('This is your project as it was on ' + when(v.created_at) + '.'); sayMissed();
       resumeJobs(p);
     } catch (e) { toast('Could not load that version: ' + (e && e.message || e), null, null, true); }
   }
@@ -3058,6 +3102,7 @@
         const p = projects.find(y => y.cloudId === x.id); if (!p) return;
         openRow(x.name, 'Last saved ' + when(x.updated_at), [['Earlier versions', () => showVersions(p)], ['Open', () => { if (p._stub) openSaved(p); else { closeOpenModal(); openProject(p.id); } }]]);
       });
+      list.gone.forEach(x => openRow(x.name, 'Deleted ' + when(x.deleted), [['Put back', async () => { try { await studio({action:'project_delete', id:x.id, restore:true}); await showOpenList(); } catch (e) { toast('It was not put back: ' + (e && e.message || e), null, null, true); } }]]));
     } catch (e) { $('#openList').textContent = 'Could not load the list: ' + (e && e.message || e); }
   }
   async function showVersions(p){
@@ -3075,14 +3120,14 @@
   (async () => {
     try { ELmcp = (window.claude && window.claude.use) ? await window.claude.use('mcp') : null; } catch (e) { ELmcp = null; }
     if (!ELmcp) {
-      SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = ''; $('#pastBtn').style.display = ''; $('#boardsBtn').style.display = ''; $('#scoreBtn').style.display = '';
+      SA = true; setBadge(); if (!activeProjectId) renderHome(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = ''; $('#pastBtn').style.display = ''; $('#boardsBtn').style.display = ''; $('#scoreBtn').style.display = '';
       try {
         const p = await studio({action:'ping'});
-        saReady = true; setBadge(); coversReady = loadCovers(); loadLooks(); loadOwnAssets(); listSaved().catch(e => toast('Could not load your saved projects: ' + (e && e.message || e), null, null, true));
+        saReady = true; setBadge(); coversReady = loadCovers(); loadLooks(); loadOwnAssets(); listSaved().catch(e => { listed = true; if (!activeProjectId) renderHome(); toast('Could not load your saved projects: ' + (e && e.message || e), null, null, true); });
         if (!p.runway) toast('Server is up but the Runway key is not set on it yet, so images and video will not work.', null, null, true);
         if (!p.elevenlabs) toast('Server is up but the ElevenLabs key is not set on it yet.', null, null, true);
         else loadVoices();
-      } catch (e) { saReady = false; setBadge(); toast('Could not reach the Dragon Studio server: ' + (e && e.message || e), null, null, true); }
+      } catch (e) { saReady = false; listed = true; if (!activeProjectId) renderHome(); setBadge(); toast('Could not reach the Dragon Studio server: ' + (e && e.message || e), null, null, true); }
     } else { setBadge(); loadVoices(); }
   })();
   setBadge();
@@ -3681,6 +3726,7 @@
   function passOn(from, to){
     if (!from || !to || from === to || to.own || to.board || to.look || (to.assets || []).length || to.versions.some(v => v.remote)) return;
     to.look = from.look || null; to.assets = (from.assets || []).filter(id => (exprById(id) || {}).kind === 'character');
+    to.assetUse = Object.fromEntries(Object.entries(from.assetUse || {}).filter(([id, u]) => to.assets.includes(id) && (u.i || u.t)));
   }
   function selectShot(id){
     const proj = currentProject(); passOn(getActive(), proj.shots.find(x => x.id === id));
@@ -3839,7 +3885,7 @@
     finalInput.value = shot.finalFramePrompt;
     $('#finalCharCount').textContent = finalInput.value.length;
 
-    renderAnimationSection(); renderLock();
+    renderAnimationSection(); renderLock(); renderRead();
   }
   function renderLock(){
     const shot = getActive(), pic = lockedPicture(shot, isViewingFinal(shot));
@@ -3857,6 +3903,32 @@
     if (!shot.lock && !lockedPicture(shot, isViewingFinal(shot))) { toast('Make or upload an image first, then lock it to change it.'); return; }
     shot.lock = !shot.lock; renderLock();
   }));
+  // Reads the image on screen into a prompt. The pictures are then left out, so that the words can change anything.
+  function renderRead(){
+    const shot = getActive();
+    [['#readBtn', false], ['#readFinalBtn', true]].forEach(([k, final]) => {
+      const b = $(k), n = $(k + 'Note'), was = shot._before && shot._before.final === final && shot._before; n.textContent = '';
+      b.style.display = SA ? '' : 'none'; b.disabled = !!shot._reading || !lockedPicture(shot, final); b.lastElementChild.textContent = shot._reading === (final ? 'final' : 'first') ? 'Reading the image…' : 'Write prompt from image';
+      if (!was) return;
+      n.append('Written from the image. Change any words and generate: the lock, asset pictures and storyboard are off for this shot, so nothing holds it back. ');
+      const u = document.createElement('button'); u.textContent = 'Undo'; u.addEventListener('click', () => { Object.assign(shot, was.keep); delete shot._before; renderAll(); }); n.append(u);
+    });
+  }
+  async function readImage(final){
+    const shot = getActive(), p = currentProject(), pic = lockedPicture(shot, final); if (!pic || shot._reading) return;
+    shot._reading = final ? 'final' : 'first'; renderRead();
+    const key = final ? 'finalFramePrompt' : 'prompt';
+    try {
+      const {prompt, dollars} = await studio({action:'describe', picture: await smallJpeg(pic, 1568)});
+      shot._before = {final, keep: {[key]: shot[key], assetUse: shot.assetUse || {}, boardOff: !!shot.boardOff, lock: !!shot.lock}};
+      shot[key] = prompt; shot.lock = false; shot.boardOff = true; shot.own = true;
+      shot.assetUse = Object.assign({}, shot.assetUse, Object.fromEntries((shot.assets || []).map(id => [id, {i: false, t: false}])));
+      toast('Prompt written for ' + shot.name + '. It cost about $' + Math.max(.01, dollars).toFixed(2) + '.');
+    } catch (e) { const m = String(e && e.message || e); toast(m, /ANTHROPIC_API_KEY/.test(m) ? 'https://supabase.com/dashboard/project/rkyqzdcgyottlifqlwot/functions/secrets' : null, 'Open the secrets page', true); }
+    delete shot._reading; if (currentProject() === p) renderAll();
+  }
+  $('#readBtn').addEventListener('click', () => readImage(false));
+  $('#readFinalBtn').addEventListener('click', () => readImage(true));
   function renderMasterBar(){
     const shot = getActive();
     const cv = frameCV(shot);
@@ -4027,10 +4099,33 @@
     e.target.value = '';
   });
 
+  // What is sent of each picked asset: its picture (i), its written description (t), or both. With neither, only its name.
+  function textOf(a){ return (a.pub && a.pub.prompt) || a.note || ''; }
+  function canPicture(a){ return !!((a.pub && a.pub.pictures.length) || a.sheet || !a.thumb.startsWith('data:image/svg')); }
+  function useOf(shot, a){
+    const u = (shot.assetUse || {})[a.id] || {i: true, t: !!(a.pub && a.pub.prompt)};
+    return {i: u.i && canPicture(a), t: u.t && !!textOf(a)};
+  }
+  const USE_ICONS = {i: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-4 3 2 4-4 4 4"/></svg>', t: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h10"/></svg>'};
+  function renderAssetUse(shot, picked){
+    const box = $('#assetUse'); box.textContent = '';
+    picked.forEach(a => {
+      const u = useOf(shot, a), row = document.createElement('div'), im = document.createElement('img'), n = document.createElement('span');
+      row.className = 'asset-use'; im.src = a.thumb; im.alt = ''; n.textContent = a.name; n.title = a.name; row.append(im, n);
+      [['i', 'picture', canPicture(a)], ['t', 'prompt', !!textOf(a)]].forEach(([k, word, can]) => {
+        const b = document.createElement('button'); b.className = 'enrich-mini'; b.innerHTML = USE_ICONS[k]; b.disabled = !can; b.dataset.use = k;
+        b.setAttribute('aria-pressed', u[k] ? 'true' : 'false'); b.setAttribute('aria-label', 'Send the ' + word + ' of ' + a.name);
+        b.title = can ? (u[k] ? 'The ' + word + ' is sent. Press to leave it out.' : 'The ' + word + ' is not sent. Press to send it.') + (k === 't' ? '\n\n' + textOf(a).slice(0, 400) : '') : 'This asset has no ' + word + ' yet.';
+        b.addEventListener('click', () => { shot.assetUse = Object.assign({}, shot.assetUse, {[a.id]: Object.assign({}, u, {[k]: !u[k]})}); shot.own = true; renderExpressionPicker(); });
+        row.append(b);
+      });
+      box.append(row);
+    });
+  }
   // The pictures that go along with a shot: characters first, 8 at most. Drawn placeholders are not sent.
   function refsOf(shot){
     const order = {character:0, environment:1};
-    return ((shot && shot.assets) || []).map(exprById).filter(a => a && ((a.pub && a.pub.pictures.length) || a.sheet || !a.thumb.startsWith('data:image/svg')))
+    return ((shot && shot.assets) || []).map(exprById).filter(a => a && useOf(shot, a).i)
       .sort((a, b) => (order[a.kind] ?? 2) - (order[b.kind] ?? 2)).slice(0, 8);
   }
   // The picture the lock holds on to: the version on screen, or the picture put into the shot.
@@ -4079,7 +4174,7 @@
     const who = picked.filter(p => p.kind !== 'environment').map(p => p.name), where = picked.filter(p => p.kind === 'environment').map(p => p.name);
     if (who.length) parts.push('In the frame: ' + who.join(', ') + '.');
     if (where.length) parts.push('Place: ' + where.join(', ') + '.');
-    picked.filter(p => p.pub && p.pub.prompt).forEach(p => parts.push('Details of ' + p.name + ': ' + p.pub.prompt.replace(/([\w)])$/, '$1.')));
+    picked.filter(p => useOf(shot, p).t).forEach(p => parts.push('Details of ' + p.name + ': ' + textOf(p).replace(/([\w)])$/, '$1.')));
     const look = locked && (made.look || null) === (shot.look || null) ? null : lookById(shot.look);
     if (look) parts.push('Look and feel: ' + look.prompt);
     if (SA) parts.push(refWords(shot, mode, look, targetFinal));
@@ -4192,7 +4287,7 @@
 
   // Everything that made a version, so that stepping back to it brings all of it back.
   function settingsOf(shot, prompt){
-    return {prompt, negative: shot.negative, look: shot.look || null, camera: shot.camera, cameraMovement: shot.cameraMovement, assets: (shot.assets || []).slice(), animationDirection: shot.animationDirection, duration: shot.duration, board: shot.board || null, boardOff: !!shot.boardOff};
+    return {prompt, negative: shot.negative, look: shot.look || null, camera: shot.camera, cameraMovement: shot.cameraMovement, assets: (shot.assets || []).slice(), assetUse: Object.assign({}, shot.assetUse), animationDirection: shot.animationDirection, duration: shot.duration, board: shot.board || null, boardOff: !!shot.boardOff};
   }
   function restoreVersionSnapshot(shot, targetFinal, version){
     if (!version || !version.snapshot) return;
@@ -4203,7 +4298,7 @@
     if (s.look !== undefined) shot.look = s.look;
     if (s.camera !== undefined) shot.camera = s.camera;
     if (s.cameraMovement !== undefined) shot.cameraMovement = s.cameraMovement;
-    if (s.assets !== undefined) shot.assets = s.assets.slice();
+    if (s.assets !== undefined) { shot.assets = s.assets.slice(); shot.assetUse = Object.assign({}, s.assetUse); }
     if (s.animationDirection !== undefined) shot.animationDirection = s.animationDirection;
     if (s.duration) shot.duration = s.duration;
     if (s.board !== undefined) { shot.board = s.board; shot.boardOff = !!s.boardOff; }
