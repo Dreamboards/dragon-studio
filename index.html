@@ -736,6 +736,7 @@
           <span class="zoom-level" id="mixerZoomLevel">100%</span>
           <button class="zoom-btn" id="mixerZoomInBtn" title="Zoom in">+</button>
         </div>
+        <button class="add-audio-btn" id="scoreBtn" style="display:none" title="Make music and sound effects that follow this shot's video">Score this video</button>
         <button class="add-audio-btn" id="addAudioBtn">+ Add segment</button>
         <button class="add-track-btn" id="addTrackBtn">+ Add track</button>
       </div>
@@ -1014,6 +1015,22 @@
         <button class="btn-secondary" id="openBack">Back</button>
         <button class="btn-secondary" id="openClose">Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ============ SCORE THIS VIDEO ============ -->
+  <div class="modal-overlay" id="scoreModalOverlay">
+    <div class="modal-panel">
+      <h2>Score this video</h2>
+      <div class="expr-modal-sub" id="scoreWhat"></div>
+      <div class="look-note" style="margin-bottom:10px;">ElevenLabs watches the video and writes music that follows it.</div>
+      <span class="field-label">Mood or style (optional)</span>
+      <textarea id="scoreText" rows="3" maxlength="4000" placeholder="Warm orchestral adventure, soft start, big lift when the dragon dives" style="width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel-2); color:var(--text-primary); font-family:var(--body); font-size:13px; line-height:1.5;"></textarea>
+      <label style="display:flex; gap:8px; align-items:center; margin-top:12px; font-size:12.5px;"><input type="checkbox" id="scoreSfx" checked> Add sound effects, on a track of their own</label>
+      <label style="display:flex; gap:8px; align-items:center; margin-top:8px; font-size:12.5px;"><input type="checkbox" id="scoreOwn"> Follow the style of the video's own sound</label>
+      <div class="look-note" id="scoreCost" style="margin-top:12px;"></div>
+      <div class="look-note" id="scoreNote" role="status" style="margin-top:6px;"></div>
+      <div class="modal-actions"><button class="btn-secondary" id="scoreClose">Cancel</button><button class="btn-primary" id="scoreGo">Make the score</button></div>
     </div>
   </div>
 
@@ -3058,7 +3075,7 @@
   (async () => {
     try { ELmcp = (window.claude && window.claude.use) ? await window.claude.use('mcp') : null; } catch (e) { ELmcp = null; }
     if (!ELmcp) {
-      SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = ''; $('#pastBtn').style.display = ''; $('#boardsBtn').style.display = '';
+      SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = ''; $('#pastBtn').style.display = ''; $('#boardsBtn').style.display = ''; $('#scoreBtn').style.display = '';
       try {
         const p = await studio({action:'ping'});
         saReady = true; setBadge(); coversReady = loadCovers(); loadLooks(); loadOwnAssets(); listSaved().catch(e => toast('Could not load your saved projects: ' + (e && e.message || e), null, null, true));
@@ -3078,6 +3095,64 @@
     seg.source.voiceId = e.target.value;
     seg.source.voiceName = e.target.options[e.target.selectedIndex].textContent;
   });
+  /* ================= SCORE THIS VIDEO ================= */
+  let scoring = false, scoreShot = null;
+  function scoreClip(shot){ const c = sequenceInfo().clips.find(x => x.shot === shot); return c && clipVideo(c) ? c : null; }
+  function wholeSeconds(clip){ return clip.cv ? clip.cv.duration : (clip.shot.inputMedia.duration || clip.dur); }
+  function hasScore(shot){ return currentProject().audioTracks.some(t => t.segments.some(x => x.scoreOf === shot.id)); }
+  $('#scoreBtn').addEventListener('click', async () => {
+    if (scoring) { $('#scoreModalOverlay').style.display = 'flex'; return; }
+    const shot = getActive(), clip = shot && scoreClip(shot);
+    if (!clip) { toast('This shot has no video to score. Generate one, or upload one to the shot, first.'); return; }
+    const secs = wholeSeconds(clip); if (secs > 600) { toast('The video is longer than 10 minutes, which is the most ElevenLabs takes.'); return; }
+    scoreShot = shot; $('#scoreWhat').textContent = shot.name + ', ' + Math.round(secs * 10) / 10 + ' seconds'; $('#scoreNote').textContent = ''; $('#scoreGo').disabled = false;
+    const cost = 'Uses your ElevenLabs credits. Music is listed at $0.15 a minute, so about $' + Math.max(.01, Math.ceil(secs / 60 * 15) / 100).toFixed(2) + ' for this one. ElevenLabs gives no separate price for sound effects here, so it can cost more.' + (hasScore(shot) ? ' This takes the place of the score this shot has now.' : '');
+    $('#scoreCost').textContent = cost; $('#scoreModalOverlay').style.display = 'flex';
+    try {
+      const i = await studio({action:'score_info'}); if (scoreShot !== shot) return;
+      if (i.tier === 'free') { $('#scoreCost').textContent = 'Your ElevenLabs plan is Free, and its music needs a paid plan.'; $('#scoreGo').disabled = true; }
+      else if (i.left != null) $('#scoreCost').textContent = cost + ' You have ' + i.left.toLocaleString('en-GB') + ' credits left.';
+    } catch (e) {}
+  });
+  $('#scoreClose').addEventListener('click', () => { $('#scoreModalOverlay').style.display = 'none'; });
+  $('#scoreModalOverlay').addEventListener('click', (e) => { if (e.target.id === 'scoreModalOverlay') e.target.style.display = 'none'; });
+  $('#scoreGo').addEventListener('click', async () => {
+    if (scoring) return;
+    const p = currentProject(), shot = scoreShot, clip = scoreClip(shot), say = (t) => { $('#scoreNote').textContent = t; };
+    if (!clip) { say('This shot has no video any more.'); return; }
+    scoring = true; $('#scoreGo').disabled = true; $('#scoreClose').textContent = 'Close';
+    try {
+      say('Storing the video…'); if (!clip.cv && !shot.inputMedia.path) await saveProject(p);
+      const path = clip.cv ? (clip.cv.remote && clip.cv.remote.path) : shot.inputMedia.path;
+      if (!path) throw new Error('This video is not stored on the server, so it can’t be scored. The limit is 50 MB.');
+      say('ElevenLabs is making the score. This can take a minute or two, and you can keep working.');
+      const out = await studio({action:'score', path, description: $('#scoreText').value, sfx: $('#scoreSfx').checked, use_audio: $('#scoreOwn').checked});
+      const made = await Promise.all(out.tracks.map(async t => ({kind: t.kind, path: t.path, url: await blobToDataURL(await fetchBlob(t.url))})));
+      await placeScore(p, shot, clip, made);
+      $('#scoreModalOverlay').style.display = 'none';
+      toast('The score for ' + shot.name + ' is on ' + (made.length > 1 ? 'its own audio tracks' : 'an audio track') + '.' + (out.credits ? ' It used ' + out.credits.toLocaleString('en-GB') + ' credits.' : ''));
+    } catch (e) {
+      const m = String(e && e.message || e); say(''); toast(/ElevenLabs (401|402|403)/.test(m) ? 'ElevenLabs refused this. Its plan or API key does not allow scoring videos. ' + m : 'The score was not made: ' + m, null, null, true);
+    } finally { scoring = false; $('#scoreGo').disabled = false; $('#scoreClose').textContent = 'Cancel'; }
+  });
+  // Music and effects each get a track of that name. They start with the shot and are trimmed the way the shot is.
+  async function placeScore(p, shot, clip, made){
+    const now = currentProject() === p ? sequenceInfo().clips.find(c => c.shot === shot) : null, at = now || clip;
+    p.audioTracks.forEach(t => { t.segments.filter(x => x.scoreOf === shot.id).forEach(x => { if (x._audioEl) { x._audioEl.pause(); x._audioEl.remove(); } }); t.segments = t.segments.filter(x => x.scoreOf !== shot.id); });
+    for (const m of made) {
+      const name = m.kind === 'sfx' ? 'Sound effects' : 'Music';
+      let track = p.audioTracks.find(t => t.name === name) || p.audioTracks.find(t => !t.segments.length);
+      if (track) track.name = name;
+      else if (p.audioTracks.length < 4) { p.audioTrackCounter = (p.audioTrackCounter || 1) + 1; track = freshAudioTrack(p.audioTrackCounter, name); p.audioTracks.push(track); }
+      else track = p.audioTracks[p.audioTracks.length - 1];
+      const real = await new Promise(ok => { const a = document.createElement('audio'); a.onloadedmetadata = () => ok(isFinite(a.duration) ? a.duration : 0); a.onerror = () => ok(0); a.src = m.url; });
+      const inPoint = Math.min(clipIn(at), Math.max(0, (real || 1e9) - .1));
+      p.audioCounter = (p.audioCounter || 0) + 1;
+      track.segments.push({id: p.audioCounter, name: shot.name + ' ' + name.toLowerCase(), duration: Math.min(at.dur, real ? real - inPoint : at.dur), realDuration: real || undefined, startOffset: at.start, inPoint, voiceOverScript: '', gain: 1, scoreOf: shot.id,
+        source: {type:'upload', url: m.url, fileName: m.kind + '.mp3', generated: true, kind: m.kind, path: m.path}});
+    }
+    autoSave(p); if (currentProject() === p) { if (!audioOpen) $('#mixerToggle').click(); renderAudioMixer(); }
+  }
   $('#audioGenerateBtn').addEventListener('click', async () => {
     const seg = currentAudioSegment(); if (!seg || !seg.source) return;
     const script = (seg.voiceOverScript || '').trim();
