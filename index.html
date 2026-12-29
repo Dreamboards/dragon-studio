@@ -108,6 +108,13 @@
   /* ---------- Expression picker modal ---------- */
   .expr-modal-panel{width:min(760px, 92vw);}
   .expr-modal-panel h2{margin-bottom:6px;}
+  .open-panel{width:min(560px, 100%); max-height:92vh; display:flex; flex-direction:column;}
+  .open-panel h2{margin-bottom:6px;}
+  .open-list{overflow-y:auto; display:flex; flex-direction:column; gap:8px; min-height:60px;}
+  .open-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel-2); padding:9px 11px;}
+  .open-row .what{flex:1 1 170px; min-width:0; font-size:12.5px; color:var(--text-primary); overflow-wrap:anywhere;}
+  .open-row .when{display:block; font-size:11px; color:var(--text-tertiary); margin-top:2px;}
+  .open-row .btn-secondary{padding:7px 11px;}
   .asset-note{font-size:11px; line-height:1.4; color:var(--text-tertiary); margin-top:6px;}
   .asset-note:empty{display:none;}
   .expr-thumb{position:relative;}
@@ -831,7 +838,7 @@
                 <span class="field-label">Assets</span>
                 <button class="expr-picker-btn" id="exprPickerBtn">
                   <span class="expr-picker-thumb" id="exprPickerThumb"></span>
-                  <span class="expr-picker-label" id="exprPickerLabel">None selected</span>
+                  <span class="expr-picker-label" id="exprPickerLabel">None</span>
                   <span class="expr-picker-chevron">▸</span>
                 </button>
                 <div class="asset-note" id="assetNote"></div>
@@ -840,7 +847,7 @@
                 <span class="field-label">Look &amp; Feel</span>
                 <button class="expr-picker-btn" id="lookPickerBtn">
                   <span class="expr-picker-thumb" id="lookPickerThumb"></span>
-                  <span class="expr-picker-label" id="lookPickerLabel">None selected</span>
+                  <span class="expr-picker-label" id="lookPickerLabel">None</span>
                   <span class="expr-picker-chevron">▸</span>
                 </button>
               </div>
@@ -997,6 +1004,19 @@
     </div>
   </div>
 
+  <!-- ============ OPEN / EARLIER VERSIONS MODAL ============ -->
+  <div class="modal-overlay" id="openModalOverlay">
+    <div class="modal-panel open-panel">
+      <h2 id="openTitle">Open a saved project</h2>
+      <div class="expr-modal-sub" id="openSub"></div>
+      <div class="open-list" id="openList"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="openBack">Back</button>
+        <button class="btn-secondary" id="openClose">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ LARGE PICTURE ============ -->
   <div class="big-view" id="bigView" role="dialog" aria-label="Large picture"><img id="bigImg" alt=""><button class="btn-secondary" id="bigClose">Close</button></div>
 
@@ -1143,7 +1163,6 @@
   ];
   let myLooks = [];
   function lookById(id){ return myLooks.concat(LOOKS).find(l => l.id === id) || null; }
-  let genTimer = null;
   let dragSrcId = null;
   let chipDragMoved = false;
   let overflowMenuShot = null;
@@ -1173,7 +1192,7 @@
 
   let projects = [
     {
-      id:1, title:'Dragon Valley Intro', deliverable:'Cinematic', date:'28 Dec 2026', user:'Jay Harwood',
+      id:1, cloudId:'start-dragon-valley', title:'Dragon Valley Intro', deliverable:'Cinematic', date:'28 Dec 2026', user:'Jay Harwood',
       shotCounter:2, activeShotId:1, aspect:'16:9', audioTracks:[freshAudioTrack(1,'Track 1')], audioTrackCounter:1, audioCounter:0,
       shots:[
         freshShot(1, {
@@ -1189,7 +1208,7 @@
       ]
     },
     {
-      id:2, title:'Forest of Life Trailer', deliverable:'Trailer', date:'28 Dec 2026', user:'Jay Harwood',
+      id:2, cloudId:'start-forest-of-life', title:'Forest of Life Trailer', deliverable:'Trailer', date:'28 Dec 2026', user:'Jay Harwood',
       shotCounter:1, activeShotId:1, aspect:'16:9', audioTracks:[freshAudioTrack(1,'Track 1')], audioTrackCounter:1, audioCounter:0,
       shots:[ freshShot(1, {camera:'Wide Establishing', approval:'agency'}, '16:9') ]
     },
@@ -1241,8 +1260,12 @@
     $('#workspacePick').style.display = name === 'workspace' ? '' : 'none'; document.body.classList.toggle('in-project', name === 'workspace');
     leaveFull();
   }
-  function showHome(){ activeProjectId = null; resetViewerPlayback(); resetSequencePlayback(); showShotPanel(); showScreen('home'); renderHome(); }
-  function openProject(id){ activeProjectId = id; resetViewerPlayback(); resetSequencePlayback(); showShotPanel(); showScreen('workspace'); renderAll(); }
+  function showHome(){ activeProjectId = null; resetViewerPlayback(); resetSequencePlayback(); showShotPanel(); showScreen('home'); renderHome(); saveDirty(); }
+  function openProject(id){
+    const p = projects.find(x => x.id === id);
+    if (p && p._stub) { openSaved(p); return; }
+    if (p && p._savedKey === undefined) p._savedKey = saveKey(packProject(p)); // nothing to save until something changes
+    activeProjectId = id; resetViewerPlayback(); resetSequencePlayback(); showShotPanel(); showScreen('workspace'); renderAll(); }
 
   $('#homeBtn').addEventListener('click', showHome);
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } };
@@ -1289,24 +1312,26 @@
     $('#themeToggle').title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
   });
 
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
+  function when(t){ return new Date(t).toLocaleString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
   function renderHome(){
     const grid = $('#projectGrid');
     grid.innerHTML = '';
     projects.forEach(proj => {
       const firstShot = proj.shots[0];
       const cv = firstShot ? currentVersion(firstShot) : null;
-      const thumb = cv ? cv.gradient : 'linear-gradient(135deg,#1a1c1f,#242528)';
+      const thumb = cv ? cv.gradient : /^data:image\/jpeg;base64,[\w+/=]+$/.test(proj.cover || '') ? 'url(' + proj.cover + ')' : 'linear-gradient(135deg,#1a1c1f,#242528)';
       const tile = document.createElement('button');
       tile.className = 'project-tile';
       tile.innerHTML = `
         <div class="tile-thumb" style="background-image:${thumb}"></div>
         <div class="tile-body">
-          <div class="tile-title">${proj.title}</div>
+          <div class="tile-title">${esc(proj.title)}</div>
           <div class="tile-meta">
-            <span class="tile-badge">${proj.deliverable}</span>
-            <span class="tile-date">${proj.date}</span>
+            <span class="tile-badge">${esc(proj.deliverable)}</span>
+            <span class="tile-date">${proj._savedAt ? 'Saved ' + when(proj._savedAt) : esc(proj.date)}</span>
           </div>
-          <div class="tile-user">${proj.user}</div>
+          <div class="tile-user">${esc(proj.user)}</div>
         </div>`;
       tile.addEventListener('click', () => openProject(proj.id));
       grid.appendChild(tile);
@@ -1334,7 +1359,7 @@
     const user = $('#newProjUser').value.trim() || 'Unassigned';
     const id = projects.length ? Math.max(...projects.map(p => p.id)) + 1 : 1;
     const dateStr = new Date().toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
-    projects.push({ id, title, deliverable, date:dateStr, user, shotCounter:1, activeShotId:1, aspect:'16:9', audioTracks:[freshAudioTrack(1,'Track 1')], audioTrackCounter:1, audioCounter:0, shots:[ freshShot(1, {}, '16:9') ] });
+    projects.push({ id, cloudId: newCloudId(), _savedKey: null, title, deliverable, date:dateStr, user, shotCounter:1, activeShotId:1, aspect:'16:9', audioTracks:[freshAudioTrack(1,'Track 1')], audioTrackCounter:1, audioCounter:0, shots:[ freshShot(1, {}, '16:9') ] });
     closeCreateModal();
     openProject(id);
   });
@@ -1407,7 +1432,7 @@
     const placeholderSwatch = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="312"><rect width="100%" height="100%" fill="#2A2B30"/><text x="50%" y="52%" fill="#9A9CA3" font-family="monospace" font-size="14" text-anchor="middle">${name.slice(0,1).toUpperCase()}</text></svg>`
     );
-    const kind = $('#newAssetKind').value; expressions.push({id:'custom_' + exprCounter, kind, name, thumb: pendingExprThumb || assetSwatch(name, kind)});
+    const kind = $('#newAssetKind').value; const own = {id:'custom_' + Date.now().toString(36) + exprCounter, kind, name, thumb: pendingExprThumb || assetSwatch(name, kind)}; expressions.push(own); keepAsset(own);
     $('#exprAddForm').classList.remove('open');
     $('#newExprName').value = '';
     pendingExprThumb = null;
@@ -1419,7 +1444,7 @@
     const shot = getActive();
     const picked = ((shot && shot.assets) || []).map(exprById).filter(Boolean);
     $('#exprPickerThumb').style.backgroundImage = picked.length ? `url(${picked[0].thumb})` : 'none';
-    $('#exprPickerLabel').textContent = !picked.length ? 'None selected' : picked.length === 1 ? picked[0].name : picked.length + ' selected: ' + picked.map(p => p.name).join(', ');
+    $('#exprPickerLabel').textContent = !picked.length ? 'None' : picked.length === 1 ? picked[0].name : picked.length + ' selected: ' + picked.map(p => p.name).join(', ');
     const plain = picked.filter(a => a.kind === 'character' && !a.sheet && !a.pub), sheets = picked.filter(a => a.sheet).length, pubs = picked.filter(a => a.pub).length;
     $('#assetNote').textContent = [sheets && (sheets === 1 ? 'Its character sheet is sent.' : sheets + ' character sheets are sent.').replace('Its', picked.length > 1 ? 'One' : 'Its'),
       plain.length && 'No character sheet yet for ' + plain.map(a => a.name).join(', ') + ', so ' + (plain.length > 1 ? 'their front covers are' : 'its front cover is') + ' sent.',
@@ -1495,7 +1520,7 @@
   function renderLookPicker(){
     const shot = getActive(), l = lookById(shot && shot.look);
     $('#lookPickerThumb').style.backgroundImage = l ? `url("${lookThumb(l)}")` : 'none';
-    $('#lookPickerLabel').textContent = l ? l.name : 'None selected';
+    $('#lookPickerLabel').textContent = l ? l.name : 'None';
   }
   function renderLookGrid(){
     const grid = $('#lookGrid'), shot = getActive(); grid.textContent = '';
@@ -1576,12 +1601,26 @@
     catch (e) { toast('Could not load your saved looks: ' + (e && e.message || e), null, null, true); }
   }
   // Reads the list again right before writing, so that a look saved in another tab stays.
-  async function writeLooks(change){
-    if (!SA) { myLooks = change(myLooks); return; }
-    const {project} = await studio({action:'project_load', id:LOOKS_ID});
-    const looks = change((project && project.data && project.data.looks) || []);
-    await studio({action:'project_save', id:LOOKS_ID, name:'Looks', data:{looks}});
-    myLooks = looks;
+  async function writeList(id, name, key, change){
+    const {project} = await studio({action:'project_load', id});
+    const list = change((project && project.data && project.data[key]) || []);
+    await studio({action:'project_save', id, name, data:{[key]: list}});
+    return list;
+  }
+  async function writeLooks(change){ myLooks = SA ? await writeList(LOOKS_ID, 'Looks', 'looks', change) : change(myLooks); }
+  async function keepAsset(a){
+    if (!SA) return;
+    try {
+      if (!a.thumb.startsWith('data:image/svg')) a.thumb = await smallJpeg(a.thumb, 768);
+      await writeList(ASSETS_ID, 'Own assets', 'assets', list => list.concat({id:a.id, kind:a.kind, name:a.name, thumb:a.thumb}));
+    } catch (e) { toast('The asset works for now but was not saved: ' + (e && e.message || e), null, null, true); }
+  }
+  async function loadOwnAssets(){
+    try {
+      const {project} = await studio({action:'project_load', id:ASSETS_ID});
+      ((project && project.data && project.data.assets) || []).forEach(a => { if (!exprById(a.id)) expressions.push(a); });
+      if (currentProject()) renderExpressionPicker();
+    } catch (e) { toast('Could not load your own assets: ' + (e && e.message || e), null, null, true); }
   }
   async function saveLook(){
     const d = lookDraft, shot = getActive(), isNew = d.id === 'new';
@@ -2672,10 +2711,13 @@
   function blobToDataURL(blob){ return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); }); }
   async function fetchBlob(url){ const r = await fetch(url); if (!r.ok) throw new Error('Could not download the result (' + r.status + ').'); return r.blob(); }
   async function saWait(kind, id, prompt){
+    let misses = 0;
     for (let i = 0; i < 120; i++) {
       await sleep(i < 3 ? 3000 : 5000);
-      const st = await studio({action:'status', kind, id, prompt});
-      if (st.status === 'failed') throw new Error(st.error || 'Generation failed.');
+      let st;
+      try { st = await studio({action:'status', kind, id, prompt}); misses = 0; }
+      catch (e) { if (++misses > 4) throw e; continue; }
+      if (st.status === 'failed') throw Object.assign(new Error(st.error || 'Generation failed.'), {over:true});
       if (st.status === 'completed' && st.url) return st;
     }
     throw new Error('Timed out waiting for Runway.');
@@ -2751,7 +2793,7 @@
     return urls[0] || (start && start.url) || null;
   }
   // Front covers from Dragon World. This site is public, so the pictures are encrypted; the key comes from the server, after the passcode.
-  const COVERS_ID = 'asset-covers', LOOKS_ID = 'studio-looks';
+  const COVERS_ID = 'asset-covers', LOOKS_ID = 'studio-looks', ASSETS_ID = 'studio-assets';
   // Assets published in Dragon World: {assets: {id: {name, kind, prompt, pictures: [{path, role}], at}}}. Read again each time the assets open.
   const PUB_ID = 'published-assets';
   let pubReady = Promise.resolve();
@@ -2812,10 +2854,75 @@
     return JSON.parse(JSON.stringify(p, function(k, v){
       if (k[0] === '_' || k === 'videoUrl') return undefined;
       if (k === 'gradient' && this.remote && (this.remote.path || this.remote.board)) return '@media';
-      if (k === 'url' && this.type === 'upload' && this.path) return '@media';
+      if (k === 'url' && this.path) return '@media';
+      if (k === 'url' && typeof v === 'string' && v.startsWith('data:')) return ''; // too large to keep
+      if (k === 'poster' || k === 'finalPoster') return null; // made again from the video
+      if (k === 'status') return 'draft';
+      if (k === 'progress') return 0;
       return v;
     }));
   }
+  // What counts as a change: not which shot is selected, nor the small cover.
+  function saveKey(data){ return JSON.stringify(Object.assign({}, data, {activeShotId:0, cover:0, shots:(data.shots || []).map(x => Object.assign({}, x, {viewingFrame:0}))})); }
+  function newCloudId(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  const SESSION = newCloudId();
+  function setSaveState(text, title){ const b = $('#cloudSaveBtn'); b.textContent = '☁ ' + text; b.title = title || ''; }
+  // Files added from the computer go to the server once; the project then only points to them.
+  async function uploadMedia(o){
+    if (!o || typeof o !== 'object') return;
+    if (typeof o.url === 'string' && o.url.startsWith('data:') && !o.path && !o._tooBig) {
+      const src = o.url, blob = await (await fetch(src)).blob();
+      if (blob.size > 50e6) { o._tooBig = true; toast('A file of ' + Math.round(blob.size / 1e6) + ' MB is too large to save (50 MB at most). The rest of the project is saved.', null, null, true); }
+      else {
+        const up = await studio({action:'upload_url', mime: blob.type});
+        const r = await fetch(up.url, {method:'PUT', headers:{'content-type': blob.type}, body: blob});
+        if (!r.ok) throw new Error('A file could not be stored (' + r.status + ').');
+        if (o.url === src) o.path = up.path;
+      }
+    }
+    for (const k in o) if (k[0] !== '_') await uploadMedia(o[k]);
+  }
+  function saveProject(p, keep){
+    const run = async () => {
+      setSaveState('Saving…');
+      await uploadMedia(p);
+      const cv = p.shots[0] && currentVersion(p.shots[0]), m = cv && /^url\((data:image[^)]+)\)$/.exec(cv.gradient);
+      if (m && p._coverSrc !== m[1]) { try { p.cover = await smallJpeg(m[1], 320); p._coverSrc = m[1]; } catch (e) {} }
+      const data = packProject(p), key = saveKey(data);
+      if (keep || key !== p._savedKey) {
+        const {saved_at} = await studio({action:'project_save', id:p.cloudId, name:p.title, data, session:SESSION, keep:!!keep});
+        p._savedKey = key; p._savedAt = saved_at; saveFailedAt = 0;
+      }
+      setSaveState('Saved', p._savedAt ? 'Last saved ' + when(p._savedAt) + '. Press to keep a version now.' : '');
+    };
+    p._saving = (p._saving || Promise.resolve()).catch(() => {}).then(run);
+    return p._saving;
+  }
+  let saveFailedAt = 0;
+  function isDirty(p){ return !p._stub && p._savedKey !== undefined && saveKey(packProject(p)) !== p._savedKey; }
+  function autoSave(p, keep){
+    if (!SA || !saReady) return Promise.resolve();
+    return saveProject(p, keep).then(() => { saveFailedAt = 0; }, (e) => {
+      setSaveState('Not saved', String(e && e.message || e));
+      if (!saveFailedAt) toast('Auto save did not work, trying again. ' + (e && e.message || e), null, null, true);
+      saveFailedAt = Date.now();
+    });
+  }
+  function saveDirty(){ if (SA && saReady) projects.filter(isDirty).forEach(p => autoSave(p)); }
+  setInterval(() => {
+    if (!SA || !saReady || Date.now() - saveFailedAt < 20000) return;
+    projects.forEach(p => {
+      if (p._stub || p._savedKey === undefined) return;
+      const key = saveKey(packProject(p));
+      if (key === p._savedKey) { p._seenKey = null; return; }
+      if (!p._seenKey) p._dirtySince = Date.now();
+      // Waits for a pause in the typing, but never longer than 15 seconds.
+      if (p._seenKey === key || Date.now() - p._dirtySince > 15000) { p._seenKey = null; autoSave(p); } else p._seenKey = key;
+    });
+  }, 2000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDirty(); });
+  window.addEventListener('beforeunload', (e) => { if (SA && saReady && projects.some(isDirty)) { saveDirty(); e.preventDefault(); } });
+
   async function hydrate(o, jobs){
     if (!o || typeof o !== 'object') return;
     if (o.gradient === '@media' && o.remote && o.remote.board) {
@@ -2839,40 +2946,111 @@
   }
   $('#cloudSaveBtn').addEventListener('click', async () => {
     const p = currentProject(); if (!p) { toast('Open a project first.'); return; }
-    try {
-      if (!p.cloudId) p.cloudId = 'p' + Date.now().toString(36);
-      toast('Saving…');
-      await studio({action:'project_save', id:p.cloudId, name:p.title, data:packProject(p)});
-      toast('Saved to your server.');
-    } catch (e) { toast('Save failed: ' + (e && e.message || e), null, null, true); }
+    try { await saveProject(p, true); toast('Saved ' + when(p._savedAt) + '.'); }
+    catch (e) { setSaveState('Not saved'); toast('Save failed: ' + (e && e.message || e), null, null, true); }
   });
-  $('#cloudOpenBtn').addEventListener('click', async () => {
+
+  // Puts the saved projects on the home screen. They load when opened.
+  async function listSaved(){
+    const {projects: rows} = await studio({action:'project_list'});
+    const list = rows.filter(x => ![COVERS_ID, LOOKS_ID, ASSETS_ID, PUB_ID].includes(x.id)); let reopen = null;
+    list.forEach(row => {
+      const i = projects.findIndex(p => p.cloudId === row.id), had = projects[i];
+      if (had && had._savedAt && !had._stub) return; // open in this window, so newer here
+      if (had && isDirty(had)) { had.cloudId = newCloudId(); }
+      const keepSlot = had && had.cloudId === row.id;
+      const stub = {id: keepSlot ? had.id : projects.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1, cloudId: row.id, title: row.name, deliverable: row.deliverable || '', user: row.user || '', cover: row.cover, shots: [], audioTracks: [], _stub: true, _savedAt: row.updated_at};
+      if (keepSlot) { projects[i] = stub; if (activeProjectId === stub.id) reopen = stub; } else projects.push(stub);
+    });
+    if (reopen) { showHome(); await openSaved(reopen); } else if (!activeProjectId) renderHome();
+    return list;
+  }
+  async function prepare(data){
+    (data.shots || []).forEach(sh => {
+      if (!('environment' in sh)) return; // saved before looks: 'Locked' was only the default, and the setting is gone
+      [sh].concat((sh.versions || []).concat(sh.finalVersions || []).map(v => v.snapshot).filter(Boolean)).forEach(o => { delete o.environment; if (o.cameraMovement === 'Locked') o.cameraMovement = ''; });
+    });
+    const jobs = []; hydrate(data, jobs); await Promise.all(jobs);
+    return data;
+  }
+  function putInto(p, data){
+    const id = p.id, cloudId = p.cloudId, at = p._savedAt;
+    (p.audioTracks || []).forEach(t => t.segments.forEach(seg => { if (seg._audioEl) { seg._audioEl.pause(); seg._audioEl.remove(); } }));
+    (p.shots || []).forEach(sh => clearInterval(sh._timer));
+    for (const k in p) if (k !== '_saving') delete p[k];
+    Object.assign(p, data, {id, cloudId, _savedAt: at});
+    p.shots.forEach(sh => {
+      const m = sh.inputMedia;
+      if (m && m.type === 'video' && m.url) { captureVideoFrame(m.url, inPointFor(sh), f => { m.poster = f; if (currentProject() === p) renderAll(); }); refreshFinalPoster(sh); }
+      const n = sh.finalInputMedia;
+      if (n && n.type === 'video' && n.url) captureVideoFrame(n.url, 0, f => { n.poster = f; if (currentProject() === p) renderAll(); });
+    });
+  }
+  async function openSaved(p){
+    if (p._opening) return; p._opening = true;
     try {
-      const list = (await studio({action:'project_list'})).projects.filter(x => x.id !== COVERS_ID && x.id !== LOOKS_ID && x.id !== PUB_ID);
-      if (!list.length) { toast('No saved projects yet.'); return; }
-      const pick = window.prompt('Open which project? Type a number:\n' + list.map((x, i) => (i + 1) + '. ' + x.name).join('\n'));
-      const item = list[parseInt(pick, 10) - 1]; if (!item) return;
       toast('Loading…');
-      const {project} = await studio({action:'project_load', id:item.id});
-      const p = project.data; p.cloudId = project.id;
-      (p.shots || []).forEach(sh => {
-        if (!('environment' in sh)) return;
-        [sh].concat((sh.versions || []).concat(sh.finalVersions || []).map(v => v.snapshot).filter(Boolean)).forEach(o => { delete o.environment; if (o.cameraMovement === 'Locked') o.cameraMovement = ''; });
-      });
-      const jobs = []; hydrate(p, jobs); await Promise.all(jobs);
-      p.id = projects.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
-      projects.push(p);
-      openProject(p.id);
-      toast('Opened.');
+      const {project} = await studio({action:'project_load', id:p.cloudId});
+      if (!project) throw new Error('This project is not on the server any more.');
+      const data = await prepare(project.data);
+      putInto(p, data); p._savedAt = project.updated_at; p._savedKey = saveKey(packProject(p));
+      setSaveState('Saved', 'Last saved ' + when(p._savedAt) + '.');
+      closeOpenModal(); openProject(p.id); toast('Opened, saved ' + when(p._savedAt) + '.');
+      resumeJobs(p);
     } catch (e) { toast('Open failed: ' + (e && e.message || e), null, null, true); }
-  });
+    finally { delete p._opening; }
+  }
+  async function openVersion(p, v){
+    try {
+      toast('Loading…');
+      if (!p._stub) await saveProject(p, true); // so the state you are leaving can be loaded back too
+      const {version} = await studio({action:'version_load', id:v.id});
+      if (!version) throw new Error('This version is not on the server any more.');
+      const data = await prepare(version.data);
+      putInto(p, data); p._savedKey = null;
+      closeOpenModal(); openProject(p.id); await saveProject(p, true);
+      toast('This is your project as it was on ' + when(v.created_at) + '.');
+      resumeJobs(p);
+    } catch (e) { toast('Could not load that version: ' + (e && e.message || e), null, null, true); }
+  }
+  function openRow(what, whenText, buttons){
+    const row = document.createElement('div'); row.className = 'open-row';
+    const w = document.createElement('div'); w.className = 'what'; w.textContent = what;
+    const t = document.createElement('span'); t.className = 'when'; t.textContent = whenText; w.appendChild(t); row.appendChild(w);
+    buttons.forEach(([text, fn]) => { const b = document.createElement('button'); b.className = 'btn-secondary'; b.textContent = text; b.addEventListener('click', fn); row.appendChild(b); });
+    $('#openList').appendChild(row);
+  }
+  function closeOpenModal(){ $('#openModalOverlay').style.display = 'none'; }
+  async function showOpenList(){
+    $('#openTitle').textContent = 'Open a saved project'; $('#openSub').textContent = 'Projects save by themselves while you work.';
+    $('#openBack').style.display = 'none'; $('#openList').textContent = 'Loading…'; $('#openModalOverlay').style.display = 'flex';
+    try {
+      const list = await listSaved(); $('#openList').textContent = list.length ? '' : 'Nothing saved yet.';
+      list.forEach(x => {
+        const p = projects.find(y => y.cloudId === x.id); if (!p) return;
+        openRow(x.name, 'Last saved ' + when(x.updated_at), [['Earlier versions', () => showVersions(p)], ['Open', () => { if (p._stub) openSaved(p); else { closeOpenModal(); openProject(p.id); } }]]);
+      });
+    } catch (e) { $('#openList').textContent = 'Could not load the list: ' + (e && e.message || e); }
+  }
+  async function showVersions(p){
+    $('#openTitle').textContent = 'Earlier versions of ' + p.title; $('#openSub').textContent = 'Loading one keeps your current version in this list.';
+    $('#openBack').style.display = ''; $('#openList').textContent = 'Loading…';
+    try {
+      const {versions} = await studio({action:'version_list', id:p.cloudId}); $('#openList').textContent = versions.length ? '' : 'No earlier versions yet.';
+      versions.forEach(v => openRow(when(v.created_at), v.shots + (v.shots === 1 ? ' shot' : ' shots') + ', ' + v.takes + (v.takes === 1 ? ' generated file' : ' generated files'), [['Load', () => openVersion(p, v)]]));
+    } catch (e) { $('#openList').textContent = 'Could not load the versions: ' + (e && e.message || e); }
+  }
+  $('#cloudOpenBtn').addEventListener('click', showOpenList);
+  $('#openBack').addEventListener('click', showOpenList);
+  $('#openClose').addEventListener('click', closeOpenModal);
+  $('#openModalOverlay').addEventListener('click', (e) => { if (e.target.id === 'openModalOverlay') closeOpenModal(); });
   (async () => {
     try { ELmcp = (window.claude && window.claude.use) ? await window.claude.use('mcp') : null; } catch (e) { ELmcp = null; }
     if (!ELmcp) {
       SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = ''; $('#pastBtn').style.display = ''; $('#boardsBtn').style.display = '';
       try {
         const p = await studio({action:'ping'});
-        saReady = true; setBadge(); coversReady = loadCovers(); loadLooks();
+        saReady = true; setBadge(); coversReady = loadCovers(); loadLooks(); loadOwnAssets(); listSaved().catch(e => toast('Could not load your saved projects: ' + (e && e.message || e), null, null, true));
         if (!p.runway) toast('Server is up but the Runway key is not set on it yet, so images and video will not work.', null, null, true);
         if (!p.elevenlabs) toast('Server is up but the ElevenLabs key is not set on it yet.', null, null, true);
         else loadVoices();
@@ -3823,8 +4001,58 @@
     return parts.map(x => x && x.trim()).filter(Boolean).join(' ');
   }
   let pendingVideoConfirm = null, pendingVideoQuote = null;
+  function snapshotOf(shot, prompt){ return settingsOf(shot, prompt); }
+  function showBusy(p, shot, mode){
+    shot.mode = mode; shot.status = 'generating'; shot.progress = 0; clearInterval(shot._timer);
+    shot._timer = setInterval(() => {
+      shot.progress = Math.min(92, shot.progress + (mode === 'video' ? 0.6 : 1.8));
+      if (currentProject() === p) { renderViewer(); renderMasterBar(); renderShotsStrip(); updateGenerateButtons(); }
+    }, 300);
+    if (currentProject() === p) updateGenerateButtons();
+  }
+  function endBusy(p, shot){
+    clearInterval(shot._timer); shot.status = 'draft'; shot.progress = 0;
+    if (currentProject() === p) renderAll(); else if (!currentProject()) renderHome();
+  }
+  // Waits for a started Runway job and adds the result to its shot. The job stays noted in the project until then.
+  async function finishJob(p, job){
+    const find = () => p.shots.find(x => x.id === job.shot), drop = () => { const sh = find(); if (sh && sh.pending) sh.pending = sh.pending.filter(j => j.id !== job.id); };
+    const isVideo = job.mode === 'video';
+    let st;
+    try { st = await saWait(job.mode, job.id, job.prompt); } catch (e) { if (e.over) { drop(); autoSave(p); } throw e; }
+    const blob = await fetchBlob(st.url); let gradient, videoUrl;
+    if (isVideo) {
+      videoUrl = URL.createObjectURL(blob);
+      const poster = await new Promise(res => captureVideoFrame(videoUrl, 0, (d) => res(d)));
+      gradient = poster ? 'url(' + poster + ')' : GRADIENTS[0];
+    } else gradient = 'url(' + await blobToDataURL(blob) + ')';
+    const shot = find(); drop();
+    if (!shot) { toast('A generation finished, but its shot was deleted.', st.url, 'Open the file ↗ (link lasts 1 hour)', true); return; }
+    const v = {mode: job.mode, aspect: job.aspect, duration: job.duration, gradient, videoUrl, remote: {resultUrl: st.url, flowUrl: null, prompt: job.prompt, path: st.path, jobId: job.id}, snapshot: job.snapshot};
+    if (job.final) { shot.finalVersions.push(v); shot.finalActiveVersion = shot.finalVersions.length - 1; }
+    else { shot.versions.push(v); shot.activeVersion = shot.versions.length - 1; }
+    autoSave(p, true);
+    toast((isVideo ? 'Video' : 'Image') + ' generated.', st.url, 'Open full file ↗ (link lasts 1 hour)', false);
+  }
+  // After a reload: jobs noted in the project, and jobs the server started for it that never got that far.
+  async function resumeJobs(p){
+    let jobs = p.shots.flatMap(sh => sh.pending || []);
+    try {
+      const got = new Set(jobs.map(j => j.id).concat(p.shots.flatMap(sh => sh.versions.concat(sh.finalVersions || []).map(v => v.remote && v.remote.jobId))));
+      (await studio({action:'jobs', project:p.cloudId})).jobs.forEach(j => {
+        const sh = p.shots.find(x => String(x.id) === j.shot); if (!sh || got.has(j.id)) return;
+        jobs.push({id:j.id, shot:sh.id, mode:j.kind, final:!!j.final, prompt:j.prompt, aspect:j.aspect, duration:j.seconds || sh.duration, snapshot:snapshotOf(sh, j.final ? sh.finalFramePrompt : sh.prompt)});
+      });
+    } catch (e) {}
+    jobs.forEach(async job => {
+      const sh = p.shots.find(x => x.id === job.shot); if (!sh) return;
+      showBusy(p, sh, job.mode);
+      try { await finishJob(p, job); } catch (e) { toast(e && e.message || String(e), null, null, true); }
+      endBusy(p, p.shots.find(x => x.id === job.shot) || sh);
+    });
+  }
   async function startGenerate(mode){
-    const shot = getActive();
+    const shot = getActive(), p = currentProject();
     if (shot.status === 'generating') return;
     const targetFinal = mode === 'image' && isViewingFinal(shot);
     await coversReady; await pubReady; if (shot.board) await boardsReady;
@@ -3842,7 +4070,7 @@
         const key = [activeProjectId, shot.id, shot.aspect, shot.duration, prompt].join('|');
         if (pendingVideoConfirm !== key) {
           if (SA) {
-            const q = await studio({action:'video_quote', prompt, aspect_ratio: shot.aspect, settings: settingsOf(shot, shot.prompt), duration_secs: shot.duration});
+            const q = await studio({action:'video_quote', prompt, aspect_ratio: shot.aspect, settings: settingsOf(shot, shot.prompt), duration_secs: shot.duration, project: p.cloudId, shot: shot.id});
             pendingVideoConfirm = key; pendingVideoQuote = q.id;
             toast(`This ${q.seconds} second video costs ${q.credits} Runway credits ($${(q.credits / 100).toFixed(2)}).` + (q.seconds > shot.duration ? ` ${q.seconds} seconds is the shortest it makes.` : '') + ' Press Generate Video again to make it.');
             return;
@@ -3855,50 +4083,23 @@
         }
         pendingVideoConfirm = null;
       }
-      const snapshot = settingsOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt);
-      shot.mode = mode; shot.status = 'generating'; shot.progress = 0;
-      clearInterval(genTimer); updateGenerateButtons();
-      genTimer = setInterval(() => {
-        shot.progress = Math.min(92, shot.progress + (isVideo ? 0.6 : 1.8));
-        renderViewer(); renderMasterBar(); renderShotsStrip(); updateGenerateButtons();
-      }, 300);
-      let start, st, resultUrl, saMedia = null;
+      const snapshot = snapshotOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt);
+      showBusy(p, shot, mode);
       if (SA) {
-        start = await studio(isVideo ? {action:'video', quote_id: pendingVideoQuote, references: await pictures()} : {action:'image', references: await pictures(), settings: settingsOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt), prompt, aspect_ratio: shot.aspect});
-        st = await saWait(isVideo ? 'video' : 'image', start.id, prompt);
-        resultUrl = st.url;
-        const blob = await fetchBlob(st.url);
-        if (isVideo) {
-          const vurl = URL.createObjectURL(blob);
-          const poster = await new Promise(res => captureVideoFrame(vurl, 0, (d) => res(d)));
-          saMedia = {bg: poster ? 'url(' + poster + ')' : null, videoUrl: vurl};
-        } else {
-          saMedia = {bg: 'url(' + await blobToDataURL(blob) + ')'};
-        }
+        const start = await studio(isVideo ? {action:'video', quote_id: pendingVideoQuote, references: await pictures()} : {action:'image', references: await pictures(), settings: settingsOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt), prompt, aspect_ratio: shot.aspect, project: p.cloudId, shot: shot.id, final: targetFinal});
+        const job = {id: start.id, shot: shot.id, mode, final: targetFinal, prompt, aspect: shot.aspect, duration: (isVideo && start.seconds) || shot.duration, snapshot};
+        (shot.pending = shot.pending || []).push(job); autoSave(p);
+        await finishJob(p, job);
       } else {
-        start = await elCall(tool, input);
-        st = await elWait(start);
-        resultUrl = resultUrlOf(st, start);
+        const start = await elCall(tool, input), st = await elWait(start), resultUrl = resultUrlOf(st, start);
+        const v = {mode, aspect: shot.aspect, duration: shot.duration, gradient: GRADIENTS[Math.floor(Math.random()*GRADIENTS.length)], remote: {resultUrl, flowUrl: start.url || null, prompt}, snapshot};
+        if (targetFinal) { shot.finalVersions.push(v); shot.finalActiveVersion = shot.finalVersions.length - 1; }
+        else { shot.versions.push(v); shot.activeVersion = shot.versions.length - 1; }
+        toast((isVideo ? 'Video' : 'Image') + ' generated.', resultUrl, 'Open in ElevenLabs ↗', false);
       }
-      clearInterval(genTimer);
-      shot.status = 'draft'; shot.progress = 0;
-      const newVersion = {
-        mode, aspect: shot.aspect, duration: (SA && isVideo && start.seconds) || shot.duration,
-        gradient: (saMedia && saMedia.bg) || GRADIENTS[Math.floor(Math.random()*GRADIENTS.length)],
-        videoUrl: saMedia && saMedia.videoUrl || undefined,
-        remote: {resultUrl, flowUrl: (start && start.url) || null, prompt, path: (SA && st) ? st.path : undefined},
-        snapshot
-      };
-      if (targetFinal) { shot.finalVersions.push(newVersion); shot.finalActiveVersion = shot.finalVersions.length - 1; }
-      else { shot.versions.push(newVersion); shot.activeVersion = shot.versions.length - 1; }
-      renderAll();
-      toast((isVideo ? 'Video' : 'Image') + ' generated.', resultUrl, SA ? 'Open full file ↗ (link lasts 1 hour)' : 'Open in ElevenLabs ↗', false);
-    } catch (e) {
-      clearInterval(genTimer);
-      shot.status = 'draft'; shot.progress = 0;
-      renderAll();
-      toast((SA ? '' : 'ElevenLabs: ') + (e && e.message || e), null, null, true);
-    }
+    } catch (e) { toast((SA ? '' : 'ElevenLabs: ') + (e && e.message || e), null, null, true); }
+    if (shot.status === 'generating') endBusy(p, p.shots.find(x => x.id === shot.id) || shot);
+    clearInterval(shot._timer);
   }
   $('#generateImageBtn').addEventListener('click', () => startGenerate('image'));
   $('#generateVideoBtn').addEventListener('click', () => startGenerate('video'));
