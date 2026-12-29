@@ -44,7 +44,7 @@
   html,body{height:100%;}
   body{
     background:var(--bg-base); color:var(--text-primary); font-family:var(--body);
-    -webkit-font-smoothing:antialiased; min-width:1180px; overflow-x:auto; overflow-y:hidden;
+    -webkit-font-smoothing:antialiased; overflow:hidden;
     transition:background-color .15s ease, color .15s ease;
   }
   ::selection{background:var(--accent-dim-2); color:var(--text-primary);}
@@ -52,7 +52,7 @@
   input, textarea, select{font-family:inherit; color:var(--text-primary); background:transparent;}
   :focus-visible{outline:1.5px solid var(--accent); outline-offset:1px;}
 
-  .app{display:flex; flex-direction:column; height:100vh;}
+  .app{display:flex; flex-direction:column; height:100vh; height:100dvh;}
 
   /* ---------- Topbar ---------- */
   .topbar{height:38px; flex:0 0 auto; display:flex; align-items:center; gap:14px; padding:0 18px; border-bottom:1px solid var(--border-soft); background:var(--bg-base);}
@@ -109,14 +109,14 @@
   .expr-modal-panel{width:min(760px, 92vw);}
   .expr-modal-panel h2{margin-bottom:6px;}
   .expr-modal-sub{font-family:var(--mono); font-size:10px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.06em; margin-bottom:16px;}
-  .expr-grid{display:grid; grid-template-columns:repeat(6, 1fr); gap:10px; max-height:400px; overflow-y:auto; padding-right:4px;}
+  .expr-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(108px, 1fr)); gap:10px; max-height:min(60vh, 560px); overflow-y:auto; padding-right:4px;}
   .expr-cell{display:flex; flex-direction:column; gap:6px; border:1px solid var(--border); border-radius:6px; background:var(--bg-panel-2); padding:6px; transition:border-color .15s ease, background .15s ease;}
   .expr-cell:hover{border-color:#8a8c92;}
   .expr-cell.active{border-color:var(--accent); background:var(--accent-dim);}
-  .expr-thumb{width:100%; aspect-ratio:0.72; border-radius:4px; background-size:cover; background-position:center top; background-color:var(--bg-raised);}
+  .expr-thumb{width:100%; aspect-ratio:4/3; border-radius:4px; background-size:cover; background-position:center; background-color:var(--bg-raised);}
   .expr-name{font-size:9.5px; font-weight:500; text-align:center; line-height:1.25; color:var(--text-secondary);}
   .expr-cell.active .expr-name{color:var(--text-primary);}
-  .expr-add-cell{align-items:center; justify-content:center; border-style:dashed; color:var(--text-tertiary); min-height:120px;}
+  .expr-add-cell{align-items:center; justify-content:center; border-style:dashed; color:var(--text-tertiary); min-height:96px;}
   .expr-add-cell:hover{border-color:var(--accent); color:var(--text-primary);}
   .expr-add-cell .plus{width:24px; height:24px; border-radius:50%; border:1.4px solid currentColor; display:flex; align-items:center; justify-content:center; font-size:13px; margin-bottom:4px;}
   .expr-add-form{display:none; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border-soft); align-items:flex-end; flex-wrap:wrap;}
@@ -128,11 +128,11 @@
   .expr-add-form .upload-mini-preview{width:36px; height:36px; border-radius:4px; border:1px dashed var(--border); background-size:cover; background-position:center; flex:0 0 auto;}
 
   /* ---------- Workspace screen ---------- */
-  .workspace-screen{display:flex; flex-direction:column; flex:1 1 auto; min-height:0;}
+  .workspace-screen{display:flex; flex-direction:column; flex:1 1 auto; min-height:0; overflow-y:auto;}
 
   /* ---------- Top panel: source viewer + program (sequence) viewer ---------- */
   .top-panel{flex:0 0 auto; background:var(--bg-panel); border-bottom:1px solid var(--border); display:flex; flex-direction:column;}
-  .top-panel-body{display:flex; height:260px; min-height:0;}
+  .top-panel-body{display:flex; height:clamp(190px, 37vh, 340px); min-height:0;}
   .pane{flex:1 1 0; min-width:0; display:flex; flex-direction:column; padding:12px 16px;}
   .source-pane{border-right:1px solid var(--border);}
   .pane-header{display:flex; align-items:center; gap:8px; flex:0 0 auto; margin-bottom:8px;}
@@ -191,12 +191,12 @@
   .zoom-controls .zoom-btn{width:20px; height:20px; border-radius:4px; border:1px solid var(--border); background:var(--bg-panel-2); color:var(--text-secondary); font-size:11px; display:flex; align-items:center; justify-content:center;}
   .zoom-controls .zoom-btn:hover{border-color:var(--accent); color:var(--text-primary);}
   .zoom-controls .zoom-level{font-family:var(--mono); font-size:9.5px; color:var(--text-tertiary); min-width:34px; text-align:center;}
-  .timeline-scroll{flex:0 0 auto; margin-top:6px; overflow-x:auto; overflow-y:hidden; border-radius:4px; border:1px solid var(--border-soft);}
-  .timeline-track{position:relative; height:34px; background:var(--bg-raised);}
+  .timeline-scroll{flex:0 0 auto; margin-top:6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; border-radius:4px; border:1px solid var(--border-soft);}
+  .timeline-track{position:relative; height:14px; background:var(--bg-raised); cursor:pointer; touch-action:none;}
   .timeline-tick{position:absolute; bottom:0; width:1px; background:var(--border);}
-  .timeline-tick.minor{height:6px;}
-  .timeline-tick.major{height:12px; background:var(--text-tertiary);}
-  .timeline-tick-label{position:absolute; top:2px; font-family:var(--mono); font-size:8px; color:var(--text-tertiary); transform:translateX(2px);}
+  .timeline-tick.minor{height:3px;}
+  .timeline-tick.major{height:5px; background:var(--text-tertiary);}
+  .timeline-tick-label{position:absolute; top:1px; line-height:1; pointer-events:none; font-family:var(--mono); font-size:8px; color:var(--text-tertiary); transform:translateX(2px);}
   .timeline-cut{position:absolute; top:0; bottom:0; width:1px; background:var(--accent); opacity:.55;}
   .timeline-playhead{position:absolute; top:0; bottom:0; width:2px; background:var(--accent); left:0; box-shadow:0 0 6px var(--accent-dim-2); pointer-events:none; z-index:2;}
 
@@ -252,6 +252,15 @@
   .audio-mixer{flex:0 0 auto; background:var(--bg-panel); border-bottom:1px solid var(--border);}
   .mixer-toolbar{display:flex; align-items:center; gap:8px; padding:8px 18px; border-bottom:1px solid var(--border-soft); flex-wrap:wrap;}
   .audio-track-label{font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; color:var(--text-tertiary); text-transform:uppercase; flex:0 0 auto; padding-right:6px; border-right:1px solid var(--border-soft);}
+  .mixer-toggle{display:flex; align-items:center; gap:7px; padding:5px 10px 5px 2px; border:none; background:transparent; font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--text-secondary); text-transform:uppercase;}
+  .mixer-toggle:hover{color:var(--text-primary);}
+  .mixer-toggle .chevron{font-size:15px; line-height:1; transition:transform .15s ease;}
+  .audio-mixer.open .mixer-toggle .chevron{transform:rotate(90deg);}
+  .mixer-summary{letter-spacing:.02em; text-transform:none; color:var(--text-tertiary);}
+  .audio-mixer:not(.open) .mixer-ruler-row, .audio-mixer:not(.open) #audioTracksList, .audio-mixer:not(.open) #mixerCutBtn,
+  .audio-mixer:not(.open) .zoom-controls, .audio-mixer:not(.open) .add-track-btn, .audio-mixer:not(.open) .add-audio-btn{display:none;}
+  .audio-mixer:not(.open) .mixer-toolbar{padding-top:5px; padding-bottom:5px; border-bottom:none;}
+  .audio-mixer.open #audioTracksList{max-height:34vh; overflow-y:auto;}
   .mixer-time{font-family:var(--mono); font-size:10px; color:var(--text-tertiary);}
   .add-audio-btn, .add-track-btn{flex:0 0 auto; display:flex; align-items:center; gap:5px; padding:5px 11px; border:1px dashed var(--border); border-radius:999px; color:var(--text-secondary); font-size:10.5px; font-weight:500; background:transparent; transition:all .15s ease;}
   .add-audio-btn:hover, .add-track-btn:hover{border-color:var(--accent); color:var(--text-primary);}
@@ -329,7 +338,7 @@
 
 
   /* ---------- Main workspace (prompt + presets) ---------- */
-  .workspace{flex:1 1 auto; display:grid; grid-template-columns:1.2fr 1fr; min-height:0;}
+  .workspace{flex:1 0 200px; display:grid; grid-template-columns:1.2fr 1fr; grid-template-rows:minmax(0,1fr); min-height:0;}
   .col{border-right:1px solid var(--border); display:flex; flex-direction:column; min-height:0;}
   .col:last-child{border-right:none;}
   .col-header{padding:12px 18px; border-bottom:1px solid var(--border-soft); font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-tertiary); display:flex; align-items:center; justify-content:space-between; flex:0 0 auto;}
@@ -403,12 +412,12 @@
 
   .expr-picker-btn{width:100%; display:flex; align-items:center; gap:10px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-panel-2); padding:8px 10px; transition:border-color .15s ease;}
   .expr-picker-btn:hover{border-color:#8a8c92;}
-  .expr-picker-thumb{width:30px; height:30px; border-radius:3px; background-size:cover; background-position:center top; background-color:var(--bg-raised); flex:0 0 auto;}
+  .expr-picker-thumb{width:44px; height:33px; border-radius:3px; background-size:cover; background-position:center; background-color:var(--bg-raised); flex:0 0 auto;}
   .expr-picker-label{font-size:12px; color:var(--text-primary); flex:1 1 auto; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .expr-picker-chevron{color:var(--text-tertiary); font-size:10px;}
 
   /* ---------- Bottom master bar ---------- */
-  .master-bar{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 18px; background:var(--bg-panel); border-top:1px solid var(--border);}
+  .master-bar{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 18px; background:var(--bg-panel); border-top:1px solid var(--border); position:sticky; bottom:0; z-index:20;}
   .master-left{display:flex; flex-direction:column; gap:3px; min-width:0;}
   .master-shot-name{font-family:var(--display); font-size:13.5px; font-weight:600;}
   .master-status{font-family:var(--mono); font-size:10px; color:var(--text-tertiary); letter-spacing:.04em; text-transform:uppercase;}
@@ -429,10 +438,65 @@
 
   @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.25;}}
   @media (prefers-reduced-motion: reduce){*{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}}
-  #elToast{position:fixed; left:16px; bottom:16px; max-width:420px; z-index:500; background:var(--bg-raised); color:var(--text-primary); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:6px; padding:10px 14px; font-size:12px; line-height:1.5; box-shadow:0 10px 28px rgba(0,0,0,.4); display:none;}
+  #elToast{position:fixed; left:16px; bottom:16px; width:max-content; max-width:min(640px, calc(100vw - 32px)); max-height:60vh; overflow-y:auto; z-index:500; background:var(--bg-raised); color:var(--text-primary); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:6px; padding:12px 14px; font-size:12px; line-height:1.5; box-shadow:0 10px 28px rgba(0,0,0,.4); display:none;}
+  .toast-text{white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text;}
+  .toast-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:10px;}
+  .toast-actions button{padding:6px 12px; border:1px solid var(--border); border-radius:4px; background:var(--bg-panel-2); color:var(--text-primary); font-size:11.5px; font-weight:500;}
+  .toast-actions button:hover{border-color:var(--accent);}
   #elToast a{color:var(--accent);}
   #elBadge{font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:3px 8px; border-radius:10px; border:1px solid var(--border); color:var(--text-tertiary);}
   #elBadge.on{color:#59d98e; border-color:#59d98e;}
+
+  /* ---------- Small screens ---------- */
+  @media (max-height:860px){
+    .topbar{height:34px;}
+    .pane{padding:8px 14px;}
+    .pane-header{margin-bottom:5px;}
+    .pane-controls{margin-top:6px;}
+    .shots-strip{padding:6px 14px;}
+    .col-header{padding:7px 18px;}
+    .col-body{padding:12px 18px;}
+    .master-bar{padding:8px 18px;}
+    .generate-btn{padding:9px 18px;}
+    .home-screen{padding:22px 28px 36px;}
+  }
+  @media (max-width:1100px){
+    .pane{padding-left:12px; padding-right:12px;}
+    .pane-controls{gap:6px;}
+    .version-bar-inline .field-label, .version-meta{display:none;}
+  }
+  @media (max-width:760px){
+    .topbar{padding:0 10px; gap:6px;}
+    .topbar-right-group{gap:5px; min-width:0;}
+    .wordmark .mark{letter-spacing:.06em; font-size:13px;}
+    .wordmark .sub{display:none;}
+    #elBadge{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:24vw;}
+    .nav-btn{padding:5px 7px; letter-spacing:0;}
+    .home-screen{padding:18px 16px 30px;}
+    .top-panel-body{flex-direction:column; height:auto !important;}
+    .top-panel-resize{display:none;}
+    .pane{flex:0 0 auto;}
+    .source-pane{border-right:none; border-bottom:1px solid var(--border);}
+    .pane-frame-wrap{height:min(52vw, 34vh); flex:0 0 auto;}
+    .workspace{flex:0 0 auto; grid-template-columns:minmax(0,1fr); grid-template-rows:auto;}
+    .col{border-right:none; border-bottom:1px solid var(--border);}
+    .col-body{overflow:visible;}
+    .track-strip, .track-strip-spacer{width:112px;}
+    .track-gain-slider{flex:1 1 30px; width:30px;}
+    .master-bar{gap:10px; padding:8px 12px;}
+    .generate-btn{padding:10px 12px; font-size:11px; gap:6px;}
+    .generate-group{gap:6px;}
+    .master-left > *{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .modal-overlay{padding:12px;}
+    .modal-panel{width:min(380px, 100%); padding:16px;}
+    .expr-modal-panel{width:100%;}
+    #elToast{left:12px; right:12px; bottom:12px; width:auto; max-width:none;}
+    input, textarea, select{font-size:16px !important;}
+  }
+  @media (pointer:coarse){
+    .timeline-track{height:20px;}
+    .zoom-controls .zoom-btn, .icon-btn{width:32px; height:32px;}
+  }
 </style>
 </head>
 <body>
@@ -589,7 +653,7 @@
 
     <div class="audio-mixer" id="audioMixer">
       <div class="mixer-toolbar">
-        <div class="audio-track-label">Audio</div>
+        <button class="mixer-toggle" id="mixerToggle" aria-expanded="false" title="Show or hide the audio tracks"><span class="chevron">▸</span> Audio <span class="mixer-summary" id="mixerSummary"></span></button>
         <button class="icon-btn" id="mixerPlayBtn" title="Play"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8V4z"/></svg></button>
         <button class="icon-btn" id="mixerLoopBtn" title="Loop"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></button>
         <button class="icon-btn" id="mixerCutBtn" title="Cut selected segment at playhead"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.5 15.5M20 20L15 15M8.5 8.5L10 10"/></svg></button>
@@ -924,7 +988,7 @@
     const ini = name.replace(/^the /i,'').split(/\s+/).slice(0,2).map(w => w[0] || '').join('').toUpperCase();
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="312"><rect width="100%" height="100%" fill="#202126"/><circle cx="110" cy="130" r="54" fill="${KIND_COLOR[kind]||'#888'}" opacity=".85"/><text x="110" y="148" fill="#fff" font-family="sans-serif" font-weight="700" font-size="44" text-anchor="middle">${ini}</text></svg>`);
   }
-  let expressions = [{"id": "black-dragon", "kind": "character", "name": "The black dragon with red horns"}, {"id": "teal-dragon", "kind": "character", "name": "The teal dragon"}, {"id": "rainbow-dragon", "kind": "character", "name": "The rainbow dragon"}, {"id": "clay-dragons", "kind": "character", "name": "The three clay dragons"}, {"id": "unicorns", "kind": "character", "name": "The unicorns"}, {"id": "dragon-star", "kind": "powerup", "name": "Dragon Star"}, {"id": "fire-gem", "kind": "powerup", "name": "Fire Gem"}, {"id": "life-gem", "kind": "powerup", "name": "Life Gem"}, {"id": "speed-gem", "kind": "powerup", "name": "Speed Gem"}, {"id": "boulder", "kind": "prop", "name": "Boulder"}, {"id": "bridge", "kind": "prop", "name": "Bridge arch"}, {"id": "bush", "kind": "prop", "name": "Bush"}, {"id": "cliff", "kind": "prop", "name": "Cliff wall"}, {"id": "ledge", "kind": "prop", "name": "Grassy ledge"}, {"id": "mushroom", "kind": "prop", "name": "Giant mushroom"}, {"id": "pine", "kind": "prop", "name": "Pine tree"}, {"id": "ring", "kind": "prop", "name": "Rock ring"}, {"id": "sunset-canyon", "kind": "environment", "name": "Sunset Canyon"}, {"id": "dragon-valley", "kind": "environment", "name": "Dragon Valley"}, {"id": "forest-of-life", "kind": "environment", "name": "Forest of Life"}, {"id": "floating-islands", "kind": "environment", "name": "Floating Islands"}, {"id": "death-valley", "kind": "environment", "name": "Death Valley"}, {"id": "ghost-land", "kind": "environment", "name": "Ghost Land"}, {"id": "vault-lava", "kind": "environment", "name": "Vault Lava"}, {"id": "sea-arches", "kind": "environment", "name": "Sea Arches"}, {"id": "snowy-mountains", "kind": "environment", "name": "Snowy Mountains"}, {"id": "power-trail", "kind": "environment", "name": "The Power Trail"}, {"id": "training-caves", "kind": "environment", "name": "Dragon Training Caves"}, {"id": "fire-cave", "kind": "environment", "name": "Fire Cave"}, {"id": "laser-cave", "kind": "environment", "name": "Laser Cave"}, {"id": "lightning-cave", "kind": "environment", "name": "Lightning Cave"}, {"id": "smoke-cave", "kind": "environment", "name": "Smoke Cave"}, {"id": "venom-cave", "kind": "environment", "name": "Venom Cave"}, {"id": "water-cave", "kind": "environment", "name": "Water Cave"}].map(a => ({...a, thumb: assetSwatch(a.name, a.kind)}));
+  let expressions = [{"id": "black-dragon", "kind": "character", "name": "The black dragon with red horns"}, {"id": "teal-dragon", "kind": "character", "name": "The teal dragon"}, {"id": "rainbow-dragon", "kind": "character", "name": "The rainbow dragon"}, {"id": "clay-dragons", "kind": "character", "name": "The three clay dragons"}, {"id": "unicorns", "kind": "character", "name": "The unicorns"}, {"id": "dragon-star", "kind": "powerup", "name": "Dragon Star"}, {"id": "fire-gem", "kind": "powerup", "name": "Fire Gem"}, {"id": "life-gem", "kind": "powerup", "name": "Life Gem"}, {"id": "speed-gem", "kind": "powerup", "name": "Speed Gem"}, {"id": "boulder", "kind": "prop", "name": "Boulder"}, {"id": "bridge", "kind": "prop", "name": "Bridge arch"}, {"id": "bush", "kind": "prop", "name": "Bush"}, {"id": "cliff", "kind": "prop", "name": "Cliff wall"}, {"id": "ledge", "kind": "prop", "name": "Grassy ledge"}, {"id": "mushroom", "kind": "prop", "name": "Giant mushroom"}, {"id": "pine", "kind": "prop", "name": "Pine tree"}, {"id": "ring", "kind": "prop", "name": "Rock ring"}, {"id": "world-map", "kind": "environment", "name": "Master map of the Dragon World"}, {"id": "sunset-canyon", "kind": "environment", "name": "Sunset Canyon"}, {"id": "dragon-valley", "kind": "environment", "name": "Dragon Valley"}, {"id": "forest-of-life", "kind": "environment", "name": "Forest of Life"}, {"id": "floating-islands", "kind": "environment", "name": "Floating Islands"}, {"id": "death-valley", "kind": "environment", "name": "Death Valley"}, {"id": "ghost-land", "kind": "environment", "name": "Ghost Land"}, {"id": "vault-lava", "kind": "environment", "name": "Vault Lava"}, {"id": "sea-arches", "kind": "environment", "name": "Sea Arches"}, {"id": "snowy-mountains", "kind": "environment", "name": "Snowy Mountains"}, {"id": "power-trail", "kind": "environment", "name": "The Power Trail"}, {"id": "training-caves", "kind": "environment", "name": "Dragon Training Caves"}, {"id": "fire-cave", "kind": "environment", "name": "Fire Cave"}, {"id": "laser-cave", "kind": "environment", "name": "Laser Cave"}, {"id": "lightning-cave", "kind": "environment", "name": "Lightning Cave"}, {"id": "smoke-cave", "kind": "environment", "name": "Smoke Cave"}, {"id": "venom-cave", "kind": "environment", "name": "Venom Cave"}, {"id": "water-cave", "kind": "environment", "name": "Water Cave"}].map(a => ({...a, thumb: assetSwatch(a.name, a.kind)}));
   let exprCounter = expressions.length;
   let pendingExprThumb = null;
 
@@ -1810,6 +1874,8 @@
       list.appendChild(row);
     });
 
+    const nSeg = proj.audioTracks.reduce((n, t) => n + t.segments.length, 0), nTr = proj.audioTracks.length;
+    $('#mixerSummary').textContent = `· ${nTr} track${nTr === 1 ? '' : 's'}, ${nSeg} clip${nSeg === 1 ? '' : 's'}`;
     $('#addTrackBtn').disabled = proj.audioTracks.length >= 4;
     $('#mixerZoomLevel').textContent = Math.round(audioZoom * 100) + '%';
     $('#mixerLoopBtn').classList.toggle('active', seqLoop);
@@ -1964,6 +2030,23 @@
     selectAudioSegment(seg.id);
   }
   $('#addAudioBtn').addEventListener('click', addAudioSegment);
+  const AUDIO_OPEN_KEY = 'dragonStudioAudioOpen';
+  function setAudioOpen(open){
+    $('#audioMixer').classList.toggle('open', open);
+    $('#mixerToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  let audioOpen = false; try { audioOpen = localStorage.getItem(AUDIO_OPEN_KEY) === '1'; } catch(e){}
+  setAudioOpen(audioOpen);
+  $('#mixerToggle').addEventListener('click', () => {
+    audioOpen = !audioOpen; setAudioOpen(audioOpen);
+    try { localStorage.setItem(AUDIO_OPEN_KEY, audioOpen ? '1' : '0'); } catch(e){}
+  });
+  // Timelines are fitted to their width, so refit them when the window changes.
+  let refitTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(() => { if (currentProject()) { renderSequencePanel(); renderSourceTimeline(); } }, 120);
+  });
 
   function addAudioTrack(){
     const proj = currentProject();
@@ -2214,8 +2297,25 @@
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   let toastTimer = null;
   function toast(msg, linkUrl, linkText, sticky){
-    const t = $('#elToast'); t.textContent = msg + ' ';
-    if (linkUrl && /^https:\/\//.test(linkUrl)) { const a = document.createElement('a'); a.href = linkUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = linkText || 'Open'; t.appendChild(a); }
+    const t = $('#elToast'); t.textContent = '';
+    const text = document.createElement('div'); text.className = 'toast-text'; text.textContent = msg + ' '; t.appendChild(text);
+    if (linkUrl && /^https:\/\//.test(linkUrl)) { const a = document.createElement('a'); a.href = linkUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = linkText || 'Open'; text.appendChild(a); }
+    if (sticky) {   // errors stay until closed, and can be copied whole
+      const row = document.createElement('div'); row.className = 'toast-actions';
+      const copy = document.createElement('button'); copy.id = 'toastCopy'; copy.textContent = 'Copy error';
+      copy.addEventListener('click', async () => {
+        let ok = false;
+        try { await navigator.clipboard.writeText(msg); ok = true; } catch (e) {
+          const sel = window.getSelection(), range = document.createRange(); range.selectNodeContents(text); sel.removeAllRanges(); sel.addRange(range);
+          try { ok = document.execCommand('copy'); } catch (e2) {}
+        }
+        copy.textContent = ok ? 'Copied ✓' : 'Selected. Press copy';
+        setTimeout(() => { copy.textContent = 'Copy error'; }, 2500);
+      });
+      const close = document.createElement('button'); close.textContent = 'Close';
+      close.addEventListener('click', () => { t.style.display = 'none'; });
+      row.append(copy, close); t.appendChild(row);
+    }
     t.style.display = 'block'; clearTimeout(toastTimer);
     if (!sticky) toastTimer = setTimeout(() => { t.style.display = 'none'; }, 14000);
   }
@@ -2263,6 +2363,21 @@
     const urls = collectStrings(st, (k, v) => /^https:\/\//.test(v) && /url/i.test(k));
     return urls[0] || (start && start.url) || null;
   }
+  // Front covers from Dragon World. This site is public, so the pictures are encrypted; the key comes from the server, after the passcode.
+  const COVERS_ID = 'asset-covers';
+  async function loadCovers(){
+    try {
+      const {project} = await studio({action:'project_load', id:COVERS_ID});
+      if (!project) return;
+      const raw = Uint8Array.from(atob(project.data.key), c => c.charCodeAt(0));
+      const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      const buf = await (await fetchBlob('assets/covers.bin')).arrayBuffer();
+      const covers = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0, 12)}, key, buf.slice(12))));
+      expressions.forEach(a => { if (covers[a.id]) a.thumb = covers[a.id]; });
+      if (currentProject()) renderExpressionPicker();
+      if ($('#exprModalOverlay').style.display === 'flex') renderExprGrid();
+    } catch (e) { toast('Could not load the asset pictures: ' + (e && e.message || e), null, null, true); }
+  }
   async function loadVoices(){
     try {
       const r = SA ? await studio({action:'voices'}) : await elCall('creative_list_voices', {languages:['en'], use_cases:['characters_animation','narrative_story'], page_size:40});
@@ -2272,7 +2387,7 @@
       list.forEach(v => { const o = document.createElement('option'); o.value = v.voice_id; o.textContent = v.name; sel.appendChild(o); });
       const seg = currentAudioSegment && currentAudioSegment();
       if (seg && seg.source && seg.source.voiceId) sel.value = seg.source.voiceId;
-    } catch (e) { toast('Could not load ElevenLabs voices: ' + (e && e.message || e)); }
+    } catch (e) { toast('Could not load ElevenLabs voices: ' + (e && e.message || e), null, null, true); }
   }
   // ===== Cloud save / open (server mode) =====
   function packProject(p){
@@ -2312,7 +2427,7 @@
   });
   $('#cloudOpenBtn').addEventListener('click', async () => {
     try {
-      const {projects: list} = await studio({action:'project_list'});
+      const list = (await studio({action:'project_list'})).projects.filter(x => x.id !== COVERS_ID);
       if (!list.length) { toast('No saved projects yet.'); return; }
       const pick = window.prompt('Open which project? Type a number:\n' + list.map((x, i) => (i + 1) + '. ' + x.name).join('\n'));
       const item = list[parseInt(pick, 10) - 1]; if (!item) return;
@@ -2332,7 +2447,7 @@
       SA = true; setBadge(); $('#cloudSaveBtn').style.display = ''; $('#cloudOpenBtn').style.display = '';
       try {
         const p = await studio({action:'ping'});
-        saReady = true; setBadge();
+        saReady = true; setBadge(); loadCovers();
         if (!p.elevenlabs) toast('Server is up but the ElevenLabs key is not set on it yet.', null, null, true);
         else loadVoices();
       } catch (e) { saReady = false; setBadge(); toast('Could not reach the Dragon Studio server: ' + (e && e.message || e), null, null, true); }
