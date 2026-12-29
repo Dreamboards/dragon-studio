@@ -3971,7 +3971,7 @@
     $('#vidNote').textContent = pick.m.note;
     const made = madeSize(pick, shot.aspect); $('#vidSizeNote').textContent = 'Made at about ' + by(made) + ', ' + fitWords(made, p) + '.';
   }
-  function pickVideo(model, q){ const shot = getActive(), p = currentProject(); shot.video = p.video = {model, q}; pendingVideoConfirm = null; renderVideoPick(); renderDurSelect(); }
+  function pickVideo(model, q){ const shot = getActive(), p = currentProject(); shot.video = p.video = {model, q}; renderVideoPick(); renderDurSelect(); }
   $('#vidModel').addEventListener('change', (e) => pickVideo(e.target.value, $('#vidQ').value));
   $('#vidQ').addEventListener('change', (e) => pickVideo($('#vidModel').value, e.target.value));
   function renderDurSelect(){
@@ -4438,7 +4438,7 @@
     if (shot.negative) parts.push('Avoid: ' + shot.negative.trim());
     return parts.map(x => x && x.trim()).filter(Boolean).join(' ');
   }
-  let pendingVideoConfirm = null, pendingVideoQuote = null;
+  const costWords = (n) => `${n} Runway credit${n === 1 ? '' : 's'} ($${(n / 100).toFixed(2)})`;
   function snapshotOf(shot, prompt){ return settingsOf(shot, prompt); }
   function showBusy(p, shot, mode){
     shot.mode = mode; shot.status = 'generating'; shot.progress = 0; clearInterval(shot._timer);
@@ -4471,7 +4471,7 @@
     if (job.final) { shot.finalVersions.push(v); shot.finalActiveVersion = shot.finalVersions.length - 1; }
     else { shot.versions.push(v); shot.activeVersion = shot.versions.length - 1; }
     autoSave(p); // a finished image or video is saved even if nobody is there
-    toast((isVideo ? 'Video' : 'Image') + ' generated.', st.url, 'Open full file ↗ (link lasts 1 hour)', false);
+    toast((isVideo ? 'Video' : 'Image') + ' generated.' + (st.cost != null ? ' It cost ' + costWords(st.cost) + '.' : ''), st.url, 'Open full file ↗ (link lasts 1 hour)', false);
   }
   // After a reload: jobs noted in the project, and jobs the server started for it that never got that far.
   async function resumeJobs(p){
@@ -4490,8 +4490,13 @@
       endBusy(p, p.shots.find(x => x.id === job.shot) || sh);
     });
   }
+  const sending = new Set(); // one press makes one, also when it is a double press
   async function startGenerate(mode){
-    const shot = getActive(), p = currentProject();
+    const shot = getActive(); if (sending.has(shot)) return;
+    sending.add(shot); try { await generateShot(mode, shot); } finally { sending.delete(shot); }
+  }
+  async function generateShot(mode, shot){
+    const p = currentProject();
     if (shot.status === 'generating') return;
     const targetFinal = mode === 'image' && isViewingFinal(shot);
     await coversReady; await pubReady; if (shot.board) await boardsReady;
@@ -4508,28 +4513,21 @@
       ? {prompt, model_id: 'bytedance-seedance-v2.5', model_parameters: {aspect_ratio: shot.aspect, duration_secs: shot.duration}}
       : {prompt, model_id: 'gemini-nano-banana-3', generations_count: 1, model_parameters: {aspect_ratio: shot.aspect}};
     try {
-      if (isVideo) {
-        const key = [activeProjectId, shot.id, shot.aspect, shot.duration, prompt, pick && pick.m.id + pick.q, first && (first.path || first.uri.length), last && last.length].join('|');
-        if (pendingVideoConfirm !== key) {
-          if (SA) {
-            const q = await studio({action:'video_quote', model: pick.m.id, quality: pick.q, prompt, aspect_ratio: shot.aspect, settings: settingsOf(shot, shot.prompt), duration_secs: shot.duration, project: p.cloudId, shot: shot.id});
-            pendingVideoConfirm = key; pendingVideoQuote = q.id; q.credits += EXTRA[pick.m.id] || 0;
-const size = madeSize(pick, shot.aspect);
-            toast(`${pick.m.name}, ${pick.q}: this ${q.seconds} second video costs ${q.credits} Runway credits ($${(q.credits / 100).toFixed(2)}). It starts from the image on screen${last ? ' and ends on your final frame' : ''}, and comes out at about ${by(size)}, ${fitWords(size, p)}.` + (q.seconds > shot.duration ? ` ${q.seconds} seconds is the shortest it makes.` : q.seconds < shot.duration ? ` ${q.seconds} seconds is the longest it makes.` : '') + (made.cut ? ' Your scene description was shortened to fit this model.' : '') + ' Press Generate Video again to make it.');
-            return;
-          }
-          const est = await elCall(tool, Object.assign({estimate_only: true}, input));
-          const cost = est ? collectNumber(est, /credit|cost/i) : null;
-          pendingVideoConfirm = key;
-          toast('Video spends credits' + (cost !== null ? ' (about ' + cost + ')' : '') + '. Press Generate Video again to confirm.');
-          return;
-        }
-        pendingVideoConfirm = null;
+      let quote = null, about = '';
+      if (isVideo && SA) {
+        quote = await studio({action:'video_quote', model: pick.m.id, quality: pick.q, prompt, aspect_ratio: shot.aspect, settings: settingsOf(shot, shot.prompt), duration_secs: shot.duration, project: p.cloudId, shot: shot.id});
+        const size = madeSize(pick, shot.aspect), n = quote.seconds;
+        about = ` ${pick.m.name}, ${pick.q}, ${n} seconds. It starts from the image on screen${last ? ' and ends on your final frame' : ''}, and comes out at about ${by(size)}, ${fitWords(size, p)}.` + (n > shot.duration ? ` ${n} seconds is the shortest it makes.` : n < shot.duration ? ` ${n} seconds is the longest it makes.` : '') + (made.cut ? ' Your scene description was shortened to fit this model.' : '');
+      } else if (isVideo) {
+        const est = await elCall(tool, Object.assign({estimate_only: true}, input)), cost = est ? collectNumber(est, /credit|cost/i) : null;
+        toast('Making the video' + (cost !== null ? ' for about ' + cost + ' credits' : '') + '.');
       }
       const snapshot = snapshotOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt);
       showBusy(p, shot, mode);
       if (SA) {
-        const start = await studio(isVideo ? {action:'video', quote_id: pendingVideoQuote, first: await smallJpeg(first.uri, 1920), last: last ? await smallJpeg(last, 1920) : undefined, references: await pictures()} : {action:'image', references: await pictures(), settings: settingsOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt), prompt, aspect_ratio: shot.aspect, project: p.cloudId, shot: shot.id, final: targetFinal});
+        const start = await studio(isVideo ? {action:'video', quote_id: quote.id, first: await smallJpeg(first.uri, 1920), last: last ? await smallJpeg(last, 1920) : undefined, references: await pictures()} : {action:'image', references: await pictures(), settings: settingsOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt), prompt, aspect_ratio: shot.aspect, project: p.cloudId, shot: shot.id, final: targetFinal});
+        if (isVideo) toast((start.real ? `Video submitted. This shot costs ${costWords(start.credits)}.` : `Video submitted. This shot should cost ${costWords(quote.credits + (EXTRA[pick.m.id] || 0))}.`) + about);
+        loadKit(); // the top bar shows what is left as soon as Runway has taken it
         const job = {id: start.id, shot: shot.id, mode, final: targetFinal, prompt, aspect: shot.aspect, duration: (isVideo && start.seconds) || shot.duration, snapshot, from: (first && first.path) || undefined};
         (shot.pending = shot.pending || []).push(job); autoSave(p);
         await finishJob(p, job);
