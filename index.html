@@ -380,7 +380,7 @@
   .char-count{font-family:var(--mono); font-size:10px; color:var(--text-tertiary);}
   .char-count-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px;}
 
-  .frame-toggle-row{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .frame-toggle-row{display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; margin-bottom:16px;} #isFinalSwitch{margin-left:12px;} #isFinalSwitch:has(:disabled){opacity:.4;}
   .frame-toggle-row .field-label{margin-bottom:0;}
   .switch{position:relative; display:inline-block; width:34px; height:19px; flex:0 0 auto;}
   .switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer;}
@@ -787,6 +787,11 @@
               <span class="switch-track"><span class="switch-thumb"></span></span>
             </label>
             <span class="field-label">Generate final frame</span>
+            <label class="switch" id="isFinalSwitch">
+              <input type="checkbox" id="isFinalToggle" aria-label="Is final frame">
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+            <span class="field-label">Is final frame</span>
           </div>
 
           <label class="field-label" for="promptInput" id="promptLabel">Describe the shot</label>
@@ -3968,7 +3973,8 @@
       const op = new Option(m.name + (m.off ? ' · not available' : ' · ' + usd(lo) + (hi > lo ? ' to ' + usd(hi) : '') + ' a second'), m.id, false, m === pick.m); op.disabled = !!m.off; sel.append(op);
     });
     Object.entries(pick.m.q).forEach(([k, x]) => qs.append(new Option(k + ' · ' + usd(x.rate) + '/s', k, false, k === pick.q)));
-    $('#vidNote').textContent = pick.m.note;
+    const ends = shot.useFinalFrame && lockedPicture(shot, true), can = kit.video.filter(m => m.last && !m.off).map(m => m.name);
+    $('#vidNote').textContent = ends && !pick.m.last ? pick.m.name + ' can’t end on your final frame, so it will be left out.' + (can.length ? ' ' + can.join(' and ') + ' can.' : '') : pick.m.note;
     const made = madeSize(pick, shot.aspect); $('#vidSizeNote').textContent = 'Made at about ' + by(made) + ', ' + fitWords(made, p) + '.';
   }
   function pickVideo(model, q){ const shot = getActive(), p = currentProject(); shot.video = p.video = {model, q}; renderVideoPick(); renderDurSelect(); }
@@ -4111,7 +4117,7 @@
     $('#negInput').value = shot.negative;
     $('#charCount').textContent = shot.prompt.length;
 
-    $('#finalFrameToggle').checked = shot.useFinalFrame;
+    $('#finalFrameToggle').checked = shot.useFinalFrame; renderIsFinal();
     $('#finalFrameSection').style.display = shot.useFinalFrame ? 'block' : 'none';
     $('#promptLabel').textContent = shot.useFinalFrame ? 'First frame prompt' : 'Describe the shot';
 
@@ -4214,6 +4220,29 @@
   $('#negInput').addEventListener('input', (e) => { getActive().negative = e.target.value; });
   $('#negToggle').addEventListener('click', () => { $('#negToggle').classList.toggle('open'); $('#negWrap').classList.toggle('open'); });
 
+  // Whether the image on screen is where the shot ends. Turning it moves that image, with its prompt, to the other side.
+  function renderIsFinal(){
+    const shot = getActive(), t = $('#isFinalToggle'), cv = frameCV(shot), up = !cv && frameInputMedia(shot), film = (cv && cv.mode === 'video') || (up && up.type === 'video');
+    t.checked = isViewingFinal(shot); t.disabled = !!film;
+    $('#isFinalSwitch').title = film ? 'A video is on screen. Step back to the image that should be the final frame.' : t.checked ? 'Turn off to make this image the first frame' : 'Turn on to make the image on screen the final frame of the shot instead of the first';
+  }
+  function moveFrame(shot, toFinal){
+    const F = {list: 'finalVersions', at: 'finalActiveVersion', media: 'finalInputMedia', prompt: 'finalFramePrompt'}, N = {list: 'versions', at: 'activeVersion', media: 'inputMedia', prompt: 'prompt'};
+    const a = toFinal ? N : F, b = toFinal ? F : N, i = shot[a.at], v = shot[a.list][i], words = (v && v.snapshot && v.snapshot.prompt) || shot[a.prompt];
+    if (v) {
+      shot[a.list].splice(i, 1); shot[a.at] = shot[a.list].length ? Math.max(0, i - 1) : -1;
+      shot[b.list].push(v); shot[b.at] = shot[b.list].length - 1;
+      const next = shot[a.list][shot[a.at]]; if (next && next.snapshot && next.snapshot.prompt) shot[a.prompt] = next.snapshot.prompt;
+    } else if (shot[a.media]) { const old = shot[b.media]; shot[b.media] = shot[a.media]; shot[a.media] = old; shot[b.at] = -1; }
+    if (words && (v || !shot[b.prompt])) shot[b.prompt] = words;
+    if (toFinal) shot.useFinalFrame = true; else if (!shot.finalVersions.length && !shot.finalInputMedia) shot.useFinalFrame = false;
+    shot.viewingFrame = toFinal ? 'final' : 'first';
+    return !!(v || shot[b.media]);
+  }
+  $('#isFinalToggle').addEventListener('change', (e) => {
+    const shot = getActive(), on = e.target.checked, had = moveFrame(shot, on); resetViewerPlayback(); renderAll(); autoSave(currentProject());
+    toast(on ? (had ? 'This image is now the final frame.' : 'The next image you make or upload will be the final frame.') + (currentVersion(shot) || shot.inputMedia ? '' : ' A video also needs a first frame: press the left small picture on the shot to make one.') : had ? 'This image is now the first frame.' : 'The next image you make will be the first frame.');
+  });
   $('#finalFrameToggle').addEventListener('change', (e) => { getActive().useFinalFrame = e.target.checked; renderAll(); });
   $('#samePhotocraftCheck').addEventListener('change', (e) => { getActive().samePhotocraft = e.target.checked; renderPromptCol(); });
   $('#finalPromptInput').addEventListener('input', (e) => {
@@ -4469,7 +4498,7 @@
     const v = {mode: job.mode, aspect: job.aspect, duration: job.duration, gradient, videoUrl, remote: {resultUrl: st.url, flowUrl: null, prompt: job.prompt, path: st.path, jobId: job.id}, snapshot: job.snapshot, from: job.from};
     loadKit(); // the credits that are left
     if (job.final) { shot.finalVersions.push(v); shot.finalActiveVersion = shot.finalVersions.length - 1; }
-    else { shot.versions.push(v); shot.activeVersion = shot.versions.length - 1; }
+    else { shot.versions.push(v); shot.activeVersion = shot.versions.length - 1; if (isVideo) shot.viewingFrame = 'first'; } // a new video is shown, not hidden behind the final frame
     autoSave(p); // a finished image or video is saved even if nobody is there
     toast((isVideo ? 'Video' : 'Image') + ' generated.' + (st.cost != null ? ' It cost ' + costWords(st.cost) + '.' : ''), st.url, 'Open full file ↗ (link lasts 1 hour)', false);
   }
@@ -4517,7 +4546,7 @@
       if (isVideo && SA) {
         quote = await studio({action:'video_quote', model: pick.m.id, quality: pick.q, prompt, aspect_ratio: shot.aspect, settings: settingsOf(shot, shot.prompt), duration_secs: shot.duration, project: p.cloudId, shot: shot.id});
         const size = madeSize(pick, shot.aspect), n = quote.seconds;
-        about = ` ${pick.m.name}, ${pick.q}, ${n} seconds. It starts from the image on screen${last ? ' and ends on your final frame' : ''}, and comes out at about ${by(size)}, ${fitWords(size, p)}.` + (n > shot.duration ? ` ${n} seconds is the shortest it makes.` : n < shot.duration ? ` ${n} seconds is the longest it makes.` : '') + (made.cut ? ' Your scene description was shortened to fit this model.' : '');
+        about = ` ${pick.m.name}, ${pick.q}, ${n} seconds. It starts from ${isViewingFinal(shot) ? 'the first frame' : 'the image on screen'}${last ? ' and ends on your final frame' : ''}${!last && shot.useFinalFrame && lockedPicture(shot, true) ? ' (this model can’t use your final frame)' : ''}, and comes out at about ${by(size)}, ${fitWords(size, p)}.` + (n > shot.duration ? ` ${n} seconds is the shortest it makes.` : n < shot.duration ? ` ${n} seconds is the longest it makes.` : '') + (made.cut ? ' Your scene description was shortened to fit this model.' : '');
       } else if (isVideo) {
         const est = await elCall(tool, Object.assign({estimate_only: true}, input)), cost = est ? collectNumber(est, /credit|cost/i) : null;
         toast('Making the video' + (cost !== null ? ' for about ' + cost + ' credits' : '') + '.');
