@@ -2909,8 +2909,12 @@
     });
   }
   function saveDirty(){ if (SA && saReady) projects.filter(isDirty).forEach(p => autoSave(p)); }
+  // Saves by itself only while the studio is in use: on screen, and touched in the last 2 minutes. A save that failed is still tried again.
+  let lastUsed = 0;
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'input', 'drop'].forEach(k => window.addEventListener(k, () => { lastUsed = Date.now(); }, {capture: true, passive: true}));
+  function inUse(){ return document.visibilityState === 'visible' && Date.now() - lastUsed < 120000; }
   setInterval(() => {
-    if (!SA || !saReady || Date.now() - saveFailedAt < 20000) return;
+    if (!SA || !saReady || Date.now() - saveFailedAt < 20000 || !(inUse() || saveFailedAt)) return;
     projects.forEach(p => {
       if (p._stub || p._savedKey === undefined) return;
       const key = saveKey(packProject(p));
@@ -3008,7 +3012,7 @@
       if (!version) throw new Error('This version is not on the server any more.');
       const data = await prepare(version.data);
       putInto(p, data); p._savedKey = null;
-      closeOpenModal(); openProject(p.id); await saveProject(p, true);
+      closeOpenModal(); openProject(p.id); await saveProject(p);
       toast('This is your project as it was on ' + when(v.created_at) + '.');
       resumeJobs(p);
     } catch (e) { toast('Could not load that version: ' + (e && e.message || e), null, null, true); }
@@ -3033,10 +3037,10 @@
     } catch (e) { $('#openList').textContent = 'Could not load the list: ' + (e && e.message || e); }
   }
   async function showVersions(p){
-    $('#openTitle').textContent = 'Earlier versions of ' + p.title; $('#openSub').textContent = 'Loading one keeps your current version in this list.';
+    $('#openTitle').textContent = 'Earlier versions of ' + p.title; $('#openSub').textContent = 'One for each day you worked, and one for each time you pressed Save. Loading one keeps your current version in this list.';
     $('#openBack').style.display = ''; $('#openList').textContent = 'Loading…';
     try {
-      const {versions} = await studio({action:'version_list', id:p.cloudId}); $('#openList').textContent = versions.length ? '' : 'No earlier versions yet.';
+      const {versions} = await studio({action:'version_list', id:p.cloudId}); $('#openList').textContent = versions.length ? '' : 'No earlier versions yet. Press Save to keep one now.';
       versions.forEach(v => openRow(when(v.created_at), v.shots + (v.shots === 1 ? ' shot' : ' shots') + ', ' + v.takes + (v.takes === 1 ? ' generated file' : ' generated files'), [['Load', () => openVersion(p, v)]]));
     } catch (e) { $('#openList').textContent = 'Could not load the versions: ' + (e && e.message || e); }
   }
@@ -4031,7 +4035,7 @@
     const v = {mode: job.mode, aspect: job.aspect, duration: job.duration, gradient, videoUrl, remote: {resultUrl: st.url, flowUrl: null, prompt: job.prompt, path: st.path, jobId: job.id}, snapshot: job.snapshot};
     if (job.final) { shot.finalVersions.push(v); shot.finalActiveVersion = shot.finalVersions.length - 1; }
     else { shot.versions.push(v); shot.activeVersion = shot.versions.length - 1; }
-    autoSave(p, true);
+    autoSave(p); // a finished image or video is saved even if nobody is there
     toast((isVideo ? 'Video' : 'Image') + ' generated.', st.url, 'Open full file ↗ (link lasts 1 hour)', false);
   }
   // After a reload: jobs noted in the project, and jobs the server started for it that never got that far.
