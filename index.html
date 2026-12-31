@@ -238,6 +238,16 @@
     background:var(--bg-panel-2); transition:border-color .15s ease, background .15s ease, opacity .15s ease, box-shadow .12s ease;
     cursor:ew-resize; position:relative; user-select:none;
   }
+  .shot-chip{overflow:hidden; gap:7px; padding:9px 7px 8px 6px;} .shot-chip .shot-thumb-pair .shot-thumb.on{box-shadow:inset 0 0 0 2px var(--accent);} .shot-sub{overflow:hidden; text-overflow:ellipsis;}
+  .shot-chip[data-fit="mid"] .shot-meta, .shot-chip[data-fit="small"] .shot-meta, .shot-chip[data-fit="tiny"] .shot-meta, .shot-chip[data-fit="small"] .overflow-btn, .shot-chip[data-fit="tiny"] .overflow-btn, .shot-chip[data-fit="tiny"] .shot-grip, .shot-chip[data-fit="tiny"] .chip-status-dot, .shot-chip:not([data-fit="all"]) .vid-badge{display:none;}
+  .shot-chip[data-fit="snug"]{gap:6px; padding-right:4px;} .shot-chip[data-fit="snug"] .overflow-btn{width:14px; border-color:transparent; background:none;}
+  .shot-chip[data-fit="tiny"]{padding:9px 0;} .shot-chip[data-fit="tiny"] .shot-thumb, .shot-chip[data-fit="tiny"] .shot-thumb-pair{flex:1 1 0; min-width:0; border-radius:2px;} .shot-chip[data-fit="tiny"] .resize-handle{width:4px;}
+  .shot-chip.off{border-style:dashed; background:repeating-linear-gradient(135deg, transparent 0 6px, var(--border-soft) 6px 7px), var(--bg-panel);} .shot-chip.off > :not(.overflow-btn):not(.resize-handle){opacity:.35;} .shot-chip.off.active{border-color:var(--accent);}
+  .cut-line{position:fixed; z-index:70; width:0; display:none; pointer-events:none; border-left:2px solid #fff; box-shadow:0 0 0 1px var(--accent), 0 0 8px var(--accent);} .cut-line.bare{border-left-color:transparent; box-shadow:none;}
+  .cut-line span{position:absolute; left:0; bottom:100%; transform:translateX(-50%); margin-bottom:3px; padding:2px 6px; border-radius:4px; background:var(--accent); color:#fff; font-family:var(--mono); font-size:10px; white-space:nowrap;}
+  .shots-strip.cutting .shot-chip, .shots-strip.cutting .shot-chip *{cursor:crosshair !important;} .shots-strip.cutting .shot-chip{touch-action:none;} .shots-strip.cutting .shot-gap{pointer-events:none;} .shots-strip.cutting .shot-gap span{opacity:0;}
+  .strip-end{order:99; position:sticky; right:-18px; z-index:5; margin:-12px -18px -12px auto; padding:0 18px 0 10px; align-self:stretch; display:flex; align-items:center; gap:5px; flex:0 0 auto; background:var(--bg-panel); box-shadow:-10px 0 10px -6px var(--bg-panel);}
+  .shots-strip.thin .strip-end{margin-top:-3px; margin-bottom:-3px;} .strip-end .export-btn{width:auto; padding:0 8px; gap:5px; display:flex; align-items:center; font-size:11px;} @media (max-width:700px){ .strip-end .export-btn b{display:none;} } .export-btn b{font-weight:500;}
   .shot-chip:hover{border-color:#8a8c92;}
   .shot-chip.active{border-color:var(--accent); background:var(--accent-dim);}
   .shot-chip.dragging{opacity:.35;}
@@ -270,12 +280,6 @@
   .add-shot{flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:9px 14px; border:1px dashed var(--border); border-radius:var(--radius); color:var(--text-secondary); font-size:12px; font-weight:500; background:transparent; transition:border-color .15s ease, color .15s ease;}
   .add-shot:hover{border-color:var(--accent); color:var(--text-primary);}
 
-  .export-storyboard-btn{
-    flex:0 0 auto; margin-left:auto; order:99; padding:7px 13px; border:1px solid var(--border); border-radius:var(--radius);
-    background:var(--bg-panel-2); color:var(--text-secondary); font-family:var(--mono); font-size:10.5px;
-    letter-spacing:.03em; transition:all .15s ease;
-  }
-  .export-storyboard-btn:hover{border-color:var(--accent); color:var(--text-primary);}
 
   /* ---------- Audio mixer (multi-track, GarageBand-style) ---------- */
   .audio-mixer{flex:0 0 auto; background:var(--bg-panel); border-bottom:1px solid var(--border);}
@@ -389,7 +393,8 @@
   .switch input:checked + .switch-track{background:var(--accent-dim); border-color:var(--accent);}
   .switch input:checked + .switch-track .switch-thumb{transform:translateX(15px); background:var(--accent);}
 
-  .final-frame-section{margin-top:18px; padding-top:16px; border-top:1px solid var(--border-soft);}
+  .end-tabs{display:none; gap:6px; margin-bottom:12px;} .end-tabs button{display:flex; align-items:center; gap:7px; padding:4px 10px 4px 4px; min-height:30px; border:1px solid var(--border); border-radius:var(--radius); background:var(--bg-panel-2); color:var(--text-secondary); font-size:11.5px;}
+  .end-tabs button[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-dim); color:var(--text-primary);} .end-tabs i{width:34px; height:20px; border-radius:3px; background-size:cover; background-position:center;}
   .same-photocraft-check{display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:11.5px; color:var(--text-secondary); cursor:pointer;}
   .same-photocraft-check input{width:14px; height:14px; accent-color:var(--accent); cursor:pointer;}
   .anim-direction-section{margin-top:18px; padding-top:16px; border-top:1px solid var(--border-soft);}
@@ -521,14 +526,13 @@
   .asset-note button{color:var(--accent); font-size:11px; text-decoration:underline; padding:0 2px; background:none; border:none;}
   .shots-strip-label{background:none; border-top:none; border-left:none; border-bottom:none; cursor:pointer; align-self:stretch;}
   .shots-strip-label:hover{color:var(--text-primary);}
-  .shots-strip .export-storyboard-btn + .export-storyboard-btn, #exportStoryboardBtn{margin-left:0;}
   .shots-strip.thin{padding-top:3px; padding-bottom:3px;}
   .shots-strip.thin .shot-chip{padding:3px 14px 3px 16px; gap:7px;}
   .shots-strip.thin .shot-grip, .shots-strip.thin .shot-sub, .shots-strip.thin .vid-badge{display:none;}
   .shots-strip.thin .shot-thumb{width:30px; height:18px;}
   .shots-strip.thin .chip-status-dot{top:50%; left:5px; margin-top:-3px;}
   .shots-strip.thin .overflow-btn{width:18px; height:18px; font-size:11px;}
-  .shots-strip.thin .add-shot, .shots-strip.thin .export-storyboard-btn{padding:3px 10px;}
+  .shots-strip.thin .add-shot{padding:3px 10px;}
   .pane.full{position:fixed; inset:0; z-index:50; background:var(--bg-base); height:auto !important;}
   .pane.full .pane-frame-wrap{height:auto; flex:1 1 auto;}
   .big-view{position:fixed; inset:0; z-index:80; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; background:rgba(6,7,8,.92);}
@@ -789,13 +793,16 @@
     <div class="shots-strip" id="shotsStrip">
       <button class="shots-strip-label" id="stripThin" aria-pressed="false" title="Make the shots strip thinner or taller">Shots <span class="chevron">▾</span></button>
       <div class="strip-tools">
-        <button class="icon-btn for-video" id="cutBtn" title="Cut at the playhead (C)" aria-label="Cut at the playhead"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.5 15.5M20 20L15 15M8.5 8.5L10 10"/></svg></button>
+        <button class="icon-btn for-video" id="cutBtn" title="Cut tool (C): click a shot where you want to cut it. Shift+C cuts at the playhead." aria-label="Cut tool" aria-pressed="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.5 15.5M20 20L15 15M8.5 8.5L10 10"/></svg></button>
+        <button class="icon-btn" id="shotsOut" title="Make the shots narrower" aria-label="Make the shots narrower">−</button>
+        <button class="icon-btn" id="shotsIn" title="Make the shots wider" aria-label="Make the shots wider">+</button>
         <button class="icon-btn" id="undoBtn" aria-label="Undo" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
         <button class="icon-btn" id="redoBtn" aria-label="Redo" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
       </div>
-      <button class="export-storyboard-btn" id="boardsBtn" style="display:none" title="Bring in storyboard pictures and their prompts from Dragon World">From storyboard</button>
-      <button class="export-storyboard-btn" id="exportStoryboardBtn" title="Export first/final frames as a storyboard PDF">Export Storyboard</button>
-      <button class="export-storyboard-btn" id="exportVideoBtn" title="Make one video file of the whole sequence, at the project's size">Export Video</button>
+      <div class="strip-end">
+        <button class="icon-btn" id="boardsBtn" style="display:none" title="Bring in storyboard pictures and their prompts from Dragon World" aria-label="Bring in from storyboard"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="3" y="14" width="8" height="6" rx="1"/><path d="M14 7.500h7M17 4.500l-3 3 3 3"/><path d="M14 17h7"/></svg></button>
+        <button class="icon-btn export-btn" id="exportBtn" title="Export the storyboard or the video" aria-label="Export" aria-haspopup="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 14v5h16v-5"/></svg><b>Export</b></button>
+      </div>
     </div>
 
     <div class="audio-mixer" id="audioMixer">
@@ -834,7 +841,7 @@
               <input type="checkbox" id="finalFrameToggle">
               <span class="switch-track"><span class="switch-thumb"></span></span>
             </label>
-            <span class="field-label">Generate final frame</span>
+            <span class="field-label" id="finalFrameWord">Generate final frame</span>
             <label class="switch" id="isFinalSwitch">
               <input type="checkbox" id="isFinalToggle" aria-label="Is final frame">
               <span class="switch-track"><span class="switch-thumb"></span></span>
@@ -842,6 +849,8 @@
             <span class="field-label">Is final frame</span>
           </div>
 
+          <div class="end-tabs" id="endTabs" role="group" aria-label="Frame"></div>
+          <div id="mainFrameSection">
           <label class="field-label" for="promptInput" id="promptLabel">Describe the shot</label>
           <textarea id="promptInput" placeholder="e.g. Product hero rotates slowly under soft key light, reflections trailing across a glossy studio floor."></textarea>
           <div class="char-count-row">
@@ -854,15 +863,9 @@
 
           <button class="read-btn" id="readBtn" title="Reads the image on screen and writes a detailed prompt from it. About 3 cents on your Claude account."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 13l5-4 4 3 3-2 6 4"/><path d="M6 20h12"/></svg><span>Write prompt from image</span></button>
           <div class="asset-note" id="readBtnNote"></div>
-          <div class="asset-note" id="lockNote"></div>
-          <div class="asset-note" id="boardNote"></div>
-
+          </div>
           <div class="final-frame-section" id="finalFrameSection" style="display:none;">
-            <label class="same-photocraft-check" for="samePhotocraftCheck">
-              <input type="checkbox" id="samePhotocraftCheck" checked>
-              <span>Same PhotoCraft as the first frame</span>
-            </label>
-            <label class="field-label" for="finalPromptInput">Final frame prompt</label>
+            <label class="field-label" for="finalPromptInput" id="finalPromptLabel">Final frame prompt</label>
             <textarea id="finalPromptInput" placeholder="e.g. Camera settles on the finished product centred in frame, warm afterglow lighting."></textarea>
             <div class="char-count-row">
               <span class="char-count"><span id="finalCharCount">0</span> characters</span>
@@ -874,6 +877,9 @@
           <button class="read-btn" id="readFinalBtn" title="Reads the image on screen and writes a detailed prompt from it. About 3 cents on your Claude account."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 13l5-4 4 3 3-2 6 4"/><path d="M6 20h12"/></svg><span>Write prompt from image</span></button>
           <div class="asset-note" id="readFinalBtnNote"></div>
           </div>
+
+          <div class="asset-note" id="lockNote"></div>
+          <div class="asset-note" id="boardNote"></div>
 
           <div class="anim-direction-section" id="animDirectionSection" style="display:none;">
             <label class="field-label" for="animDirectionInput">Animation direction</label>
@@ -1063,6 +1069,7 @@
     </div>
   </div>
 
+  <div class="cut-line" id="cutLine"><span></span></div>
   <div class="trim-peek" id="trimPeek"><div class="two"><div class="side"><video id="peekIn" muted playsinline preload="auto"></video><span id="peekInT"></span></div><div class="side"><video id="peekOut" muted playsinline preload="auto"></video><span id="peekOutT"></span></div></div><div class="bar"><i id="peekBar"></i></div><p id="peekNote"></p></div>
 
   <!-- ============ SHOT OVERFLOW MENU (shared, positioned via JS) ============ -->
@@ -1070,7 +1077,13 @@
     <button class="overflow-item" id="ofmUpload">Upload video</button>
     <button class="overflow-item" id="ofmDownload">Download at project size</button>
     <button class="overflow-item" id="ofmOriginal">Download original</button>
+    <button class="overflow-item" id="ofmOff">Disable shot</button>
     <button class="overflow-item danger" id="ofmDelete">Delete shot</button>
+  </div>
+
+  <div class="overflow-menu" id="exportMenu">
+    <button class="overflow-item" id="exportVideoBtn">Video file…</button>
+    <button class="overflow-item" id="exportStoryboardBtn">Storyboard PDF</button>
   </div>
 
   <div class="overflow-menu" id="audioOverflowMenu">
@@ -1305,6 +1318,7 @@
   let overflowMenuShot = null;
   let activeProjectId = null;
 
+  let cutting = false; // the cut tool on the shots strip
   let editing = false; // the image editor in the full screen shot viewer
   let vPlaying = false, vLoop = false, vTimer = null, vElapsed = 0, vZoom = 1, vZoomAuto = true;
   let seqPlaying = false, seqLoop = false, seqTimer = null, seqElapsed = 0, seqZoom = 1, seqZoomAuto = true, seqSafeZone = false, seqVideoClipId = null;
@@ -1319,7 +1333,7 @@
       look:null, camera:'Eye Level', cameraMovement:'', prompt:'', negative:'', assets:[], assetUse:{},
       useFinalFrame:false, finalFramePrompt:'', samePhotocraft:true, viewingFrame:'first', animationDirection:'',
       mode:'image', status:'draft', progress:0, versions:[], activeVersion:-1,
-      finalInputMedia:null, finalVersions:[], finalActiveVersion:-1,
+      finalInputMedia:null, finalVersions:[], finalActiveVersion:-1, isFinal:false,
       approval:'none', inputMedia:null, titleSafe:false, slipOffset:0
     }, overrides || {});
   }
@@ -1373,11 +1387,24 @@
   function frameCV(shot){ const v = frameVersions(shot); const i = frameActiveIndex(shot); return (v && v[i]) || null; }
   function frameInputMedia(shot){ return isViewingFinal(shot) ? shot.finalInputMedia : shot.inputMedia; }
 
-  function statusInfo(id){ return STATUS_OPTIONS.find(s => s.id === id) || STATUS_OPTIONS[3]; }
-  function chipWidthFor(shot){
-    const base = Math.min(420, Math.max(190, 170 + clipHoldDuration(shot) * 20));
-    return shot.useFinalFrame ? base + 40 : base;
+  // The second frame slot has presets of its own. They start as a copy of the first slot's and live in shot.fin; everything else belongs to the whole shot.
+  const SLOT_KEYS = ['negative', 'look', 'camera', 'cameraMovement', 'assets', 'assetUse', 'board', 'boardOff', 'lock'];
+  function newFin(shot){ return {negative: shot.negative, look: shot.look || null, camera: shot.camera, cameraMovement: shot.cameraMovement, assets: (shot.assets || []).slice(), assetUse: Object.assign({}, shot.assetUse), board: null, boardOff: false, lock: false}; }
+  function slotOf(shot, second){
+    if (!shot || !second) return shot; if (!shot.fin) shot.fin = newFin(shot);
+    const own = (t, k) => SLOT_KEYS.includes(k) ? t.fin || (t.fin = newFin(t)) : t;
+    return new Proxy(shot, {get: (t, k) => own(t, k)[k], set: (t, k, v) => { own(t, k)[k] = v; return true; }});
   }
+  function here(){ const shot = getActive(); return slotOf(shot, isViewingFinal(shot)); }
+  // Which end of the shot a slot is. "Is final frame" makes the shot's own image the end, and a second slot is then the start.
+  function slotEnd(shot, second){ return !!second !== !!shot.isFinal ? 'final' : 'first'; }
+  const EndWord = {first: 'First frame', final: 'Final frame'};
+
+  function statusInfo(id){ return STATUS_OPTIONS.find(s => s.id === id) || STATUS_OPTIONS[3]; }
+  // A shot in the strip is as wide as it is long. What does not fit in a short one is left out; the plus button makes all of them wider.
+  let shotPx = 70; const SHOT_PX = [35, 50, 70, 100, 145, 210, 300, 440];
+  function chipWidthFor(shot){ return Math.max(14, Math.round(clipHoldDuration(shot) * shotPx)); }
+  function fitChip(chip, shot, w){ const room = w - (shot.useFinalFrame ? 36 : 0), k = room >= 165 ? 'all' : room >= 118 ? 'snug' : room >= 80 ? 'mid' : room >= 50 ? 'small' : 'tiny'; chip.style.width = w + 'px'; if (chip.dataset.fit !== k) chip.dataset.fit = k; }
   function clipHoldDuration(shot){
     const cv = currentVersion(shot);
     const f = footage(shot); if (f) return f.dur;
@@ -1407,7 +1434,7 @@
     $('#workspacePick').style.display = name === 'workspace' ? '' : 'none'; document.body.classList.toggle('in-project', name === 'workspace');
     leaveFull();
   }
-  function showHome(){ activeProjectId = null; resetViewerPlayback(); resetSequencePlayback(); showShotPanel(); showScreen('home'); renderHome(); saveDirty(); }
+  function showHome(){ setCutting(false); activeProjectId = null; resetViewerPlayback(); resetSequencePlayback(); showShotPanel(); showScreen('home'); renderHome(); saveDirty(); }
   function openProject(id){
     const p = projects.find(x => x.id === id);
     if (p && p._stub) { openSaved(p); return; }
@@ -1417,6 +1444,7 @@
   $('#homeBtn').addEventListener('click', showHome);
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } };
   function setWorkspace(w){
+    if (cutting) setCutting(false);
     const image = w === 'image';
     $('#workspaceSelect').value = image ? 'image' : 'edit'; $('#workspaceScreen').classList.toggle('image-mode', image); document.body.classList.toggle('image-work', image); keep('dragonStudioWorkspace', w);
     leaveFull();
@@ -1531,7 +1559,7 @@
   function renderExprGrid(){
     const grid = $('#exprGrid');
     grid.innerHTML = '';
-    const shot = getActive();
+    const shot = here();
     const chosen = new Set((shot && shot.assets) || []);
     const mkCell = (ex) => {
       const cell = document.createElement('button');
@@ -1539,7 +1567,7 @@
       cell.setAttribute('aria-pressed', chosen.has(ex.id) ? 'true' : 'false');
       cell.innerHTML = `<div class="expr-thumb" style="background-image:url(${ex.thumb})">${ex.sheet ? '<em>Sheet</em>' : ''}</div><span class="expr-name">${ex.name}</span>`;
       cell.addEventListener('click', () => {
-        const sh = getActive(); if (!sh) return;
+        const sh = here(); if (!sh) return;
         sh.assets = sh.assets || [];
         const i = sh.assets.indexOf(ex.id);
         sh.own = true; // chosen by hand, so not replaced when moving between shots
@@ -1604,7 +1632,7 @@
   });
 
   function renderExpressionPicker(){
-    const shot = getActive();
+    const shot = here();
     const picked = ((shot && shot.assets) || []).map(exprById).filter(Boolean);
     $('#exprPickerThumb').style.backgroundImage = picked.length ? `url(${picked[0].thumb})` : 'none';
     $('#exprPickerLabel').textContent = !picked.length ? 'None' : picked.length === 1 ? picked[0].name : picked.length + ' selected: ' + picked.map(p => p.name).join(', ');
@@ -1680,12 +1708,12 @@
   let lookDraft = null;
   function lookThumb(l){ return l.thumb || lookSwatch('#3a2340','#8a2f66','#f3c0dc','#4d2450','#231427'); }
   function renderLookPicker(){
-    const shot = getActive(), l = lookById(shot && shot.look);
+    const shot = here(), l = lookById(shot && shot.look);
     $('#lookPickerThumb').style.backgroundImage = l ? `url("${lookThumb(l)}")` : 'none';
     $('#lookPickerLabel').textContent = l ? l.name : 'None';
   }
   function renderLookGrid(){
-    const grid = $('#lookGrid'), shot = getActive(); grid.textContent = '';
+    const grid = $('#lookGrid'), shot = here(); grid.textContent = '';
     const cell = (name, thumb, on, click) => {
       const b = document.createElement('button'); b.className = 'expr-cell' + (on ? ' active' : ''); b.setAttribute('aria-pressed', on ? 'true' : 'false');
       const t = document.createElement('div'); t.className = 'expr-thumb'; if (thumb) t.style.backgroundImage = `url("${thumb}")`;
@@ -1693,7 +1721,7 @@
       b.append(t, n); b.addEventListener('click', click); grid.appendChild(b);
     };
     const head = (text) => { const h = document.createElement('div'); h.textContent = text; h.style.cssText = 'grid-column:1/-1; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim,#9a9ca3); margin-top:8px;'; grid.appendChild(h); };
-    const pick = (id) => { getActive().look = id; getActive().own = true; renderAll(); renderLookGrid(); };
+    const pick = (id) => { here().look = id; getActive().own = true; renderAll(); renderLookGrid(); };
     const add = document.createElement('button'); add.className = 'expr-cell expr-add-cell'; add.id = 'lookCreateBtn';
     add.innerHTML = '<span class="plus">+</span><span>Create your own</span>';
     add.addEventListener('click', () => openLookForm(null));
@@ -1785,7 +1813,7 @@
     } catch (e) { toast('Could not load your own assets: ' + (e && e.message || e), null, null, true); }
   }
   async function saveLook(){
-    const d = lookDraft, shot = getActive(), isNew = d.id === 'new';
+    const d = lookDraft, shot = here(), isNew = d.id === 'new';
     const look = {id: isNew ? 'look-' + Date.now().toString(36) : d.id, name: d.name.trim(), prompt: d.prompt.trim(), thumb: d.thumb || '', path: d.path || null};
     d.saving = true; renderLookDraft();
     try {
@@ -1809,12 +1837,12 @@
   $('#lookPickerBtn').addEventListener('click', () => { showLookView(false); renderLookGrid(); $('#lookModalOverlay').style.display = 'flex'; });
   $('#lookModalClose').addEventListener('click', closeLookModal);
   $('#lookModalOverlay').addEventListener('click', (e) => { if (e.target.id === 'lookModalOverlay') closeLookModal(); });
-  $('#lookEditBtn').addEventListener('click', () => openLookForm(lookById(getActive().look)));
+  $('#lookEditBtn').addEventListener('click', () => openLookForm(lookById(here().look)));
   $('#lookBack').addEventListener('click', () => { lookDraft = null; showLookView(false); renderLookGrid(); });
   $('#lookGenBtn').addEventListener('click', generateLookImage);
   $('#lookBig').addEventListener('click', () => showBig(lookDraft.thumb, lookDraft.path));
   $('#lookPreview').addEventListener('click', () => { if (lookDraft.thumb && !lookDraft.busy) showBig(lookDraft.thumb, lookDraft.path); });
-  $('#lookBigList').addEventListener('click', () => { const l = lookById(getActive().look); showBig(l.thumb, l.path); });
+  $('#lookBigList').addEventListener('click', () => { const l = lookById(here().look); showBig(l.thumb, l.path); });
   $('#lookSave').addEventListener('click', saveLook);
   $('#lookDelete').addEventListener('click', deleteLook);
 
@@ -1825,7 +1853,7 @@
     const proj = currentProject();
     if (!proj || !proj.shots.length) return {clips:[], total:0};
     let t = 0;
-    const clips = proj.shots.map(shot => {
+    const clips = proj.shots.filter(x => !x.off).map(shot => {
       const dur = clipHoldDuration(shot);
       const clip = {shot, cv: currentVersion(shot), start:t, dur};
       t += dur;
@@ -2213,18 +2241,15 @@
       const hasVideo = !!footage(shot);
       const chip = document.createElement('div');
       chip.className = 'shot-chip' + (shot.id === proj.activeShotId ? ' active' : '');
-      chip.style.width = chipWidthFor(shot) + 'px'; if (hasVideo) { chip.classList.add('has-footage'); chip.title = 'Drag to slip the footage. Drag the right edge to trim it.'; }
+      fitChip(chip, shot, chipWidthFor(shot)); chip.classList.toggle('off', !!shot.off); chip.title = shot.name + ' · ' + secs1(clipHoldDuration(shot)) + (shot.off ? ' · disabled' : ''); if (hasVideo) { chip.classList.add('has-footage'); chip.title += '\nDrag to slip the footage. Drag the right edge to trim it.'; }
       chip.draggable = false;
       chip.tabIndex = 0;
       chip.setAttribute('role', 'button');
       chip.dataset.shotId = shot.id;
 
+      const second = isViewingFinal(shot), one = (x) => `<div class="shot-thumb${shot.id === proj.activeShotId && x === second ? ' on' : ''}" data-frame="${x ? 'final' : 'first'}" title="${EndWord[slotEnd(shot, x)]}: press to see it and its prompt" style="background-image:${frameBg(shot, x)}"></div>`;
       const thumbMarkup = shot.useFinalFrame
-        ? `<div class="shot-thumb-pair">
-             <div class="shot-thumb" data-frame="first" title="First frame" style="background-image:${frameBg(shot, false)}"></div>
-             <div class="thumb-divider"></div>
-             <div class="shot-thumb" data-frame="final" title="Final frame" style="background-image:${frameBg(shot, true)}"></div>
-           </div>`
+        ? `<div class="shot-thumb-pair">${(shot.isFinal ? [true, false] : [false, true]).map(one).join('<div class="thumb-divider"></div>')}</div>`
         : `<div class="shot-thumb" style="${thumbStyleFor(shot, cv)}"></div>`;
 
       chip.innerHTML = `
@@ -2234,7 +2259,7 @@
         ${thumbMarkup}
         <div class="shot-meta">
           <div class="shot-name">${shot.name}</div>
-          <div class="shot-sub">${cv ? cv.mode + ' · v' + (shot.activeVersion + 1) : (shot.inputMedia ? 'reference' : 'draft')}${shot.useFinalFrame ? ' · ' + (shot.viewingFrame === 'final' ? 'final' : 'first') : ''}</div>
+          <div class="shot-sub">${second ? (frameCV(shot) ? 'image · v' + (shot.finalActiveVersion + 1) : 'no image yet') : cv ? cv.mode + ' · v' + (shot.activeVersion + 1) : (shot.inputMedia ? 'reference' : 'draft')}${shot.off ? ' · off' : shot.useFinalFrame || shot.isFinal ? ' · ' + slotEnd(shot, second) : ''}</div>
         </div>
         <button class="overflow-btn" title="More">⋮</button>
         <div class="resize-handle" title="Drag to extend or shorten"></div>`;
@@ -2300,6 +2325,8 @@
         if (overflowMenuShot === shot) { closeOverflowMenu(); }
         else { openOverflowMenu(overflowBtn, shot); }
       });
+
+      chip.addEventListener('contextmenu', (e) => { e.preventDefault(); if (cutting) return; const at = {left: e.clientX, right: e.clientX + 150, top: e.clientY, bottom: e.clientY - 4}; openOverflowMenu({getBoundingClientRect: () => at}, shot); });
 
       chip.querySelector('.resize-handle').addEventListener('pointerdown', (e) => {
         e.preventDefault(); e.stopPropagation();
@@ -3206,6 +3233,11 @@
       if (!('environment' in sh)) return; // saved before looks: 'Locked' was only the default, and the setting is gone
       [sh].concat((sh.versions || []).concat(sh.finalVersions || []).map(v => v.snapshot).filter(Boolean)).forEach(o => { delete o.environment; if (o.cameraMovement === 'Locked') o.cameraMovement = ''; });
     });
+    (data.shots || []).forEach(sh => {
+      if (!sh.useFinalFrame || sh.fin || sh.isFinal !== undefined) return;
+      if (!(sh.versions || []).length && !sh.inputMedia && ((sh.finalVersions || []).length || sh.finalInputMedia)) Object.assign(sh, {versions: sh.finalVersions || [], activeVersion: sh.finalActiveVersion, inputMedia: sh.finalInputMedia || null, prompt: sh.finalFramePrompt || sh.prompt, finalVersions: [], finalActiveVersion: -1, finalInputMedia: null, finalFramePrompt: '', useFinalFrame: false, viewingFrame: 'first', isFinal: true});
+      else { sh.fin = newFin(sh); if (!sh.finalFramePrompt && sh.samePhotocraft !== false) sh.finalFramePrompt = sh.prompt; }
+    });
     const jobs = []; hydrate(data, jobs); await Promise.all(jobs);
     return data;
   }
@@ -3539,7 +3571,7 @@
     overflowMenuShot = shot;
     const cv = currentVersion(shot);
     $('#ofmDownload').disabled = $('#ofmOriginal').disabled = !cv;
-    $('#ofmDelete').disabled = proj.shots.length <= 1;
+    $('#ofmDelete').disabled = proj.shots.length <= 1; $('#ofmOff').textContent = shot.off ? 'Enable shot' : 'Disable shot';
     menuScroll = $('#shotsStrip').scrollLeft;
     const menu = $('#shotOverflowMenu');
     menu.style.display = 'block';
@@ -3572,6 +3604,12 @@
     e.stopPropagation();
     if (overflowMenuShot && !$('#ofmOriginal').disabled) downloadShot(overflowMenuShot);
     closeOverflowMenu();
+  });
+  $('#ofmOff').addEventListener('click', (e) => {
+    e.stopPropagation(); const shot = overflowMenuShot; closeOverflowMenu(); if (!shot) return;
+    pauseSeqPlayback(); if (shot.off) delete shot.off; else shot.off = true;
+    seqVideoClipId = null; seqElapsed = Math.min(seqElapsed, sequenceInfo().total); renderAll();
+    toast(shot.name + (shot.off ? ' is disabled. It stays here but is left out of playback and exports.' : ' is enabled again.'));
   });
   $('#ofmDelete').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -3669,17 +3707,17 @@
     };
     document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', onUp);
   }
-  // Drags the end of a shot: 40 pixels is one second.
+  // Drags the end of a shot, at the scale of the strip.
   function startResize(e, shot, chip){
-    const f = footage(shot), was = clipHoldDuration(shot), wide = chipWidthFor(shot); let dur = was;
+    const f = footage(shot), was = clipHoldDuration(shot); let dur = was;
     pauseSeqPlayback(); pauseVPlayback();
     dragChip(e, (dx) => {
-      dur = Math.max(f ? .1 : .5, Math.round((was + dx / 40) * 10) / 10); if (f && dur > f.len - f.at) dur = f.len - f.at;
-      chip.style.width = Math.max(160, wide + dx) + 'px';
+      dur = Math.max(f ? .1 : .5, Math.round((was + dx / shotPx) * 10) / 10); if (f && dur > f.len - f.at) dur = f.len - f.at;
+      fitChip(chip, shot, Math.max(14, Math.round(dur * shotPx)));
       if (f) showPeek(chip, f, f.at, dur, secs1(dur) + ' of ' + secs1(f.len) + ' used.' + (dur >= f.len - f.at - .001 ? ' This is the end of the footage.' : ''));
-      else chip.querySelector('.shot-sub').textContent = secs1(dur);
+      else { chip.querySelector('.shot-sub').textContent = secs1(dur); showCutLine(chip, null, secs1(dur)); }
     }, (ok) => {
-      if (f) hidePeek();
+      if (f) hidePeek(); else hideCutLine();
       if (ok && dur !== was) {
         const cv = currentVersion(shot);
         if (f) { f.set(tidy(f.at), tidy(dur)); refreshStill(shot); }
@@ -3796,7 +3834,7 @@
     const len = $('#setLen'); if (document.activeElement !== len) { len.value = o.len ? Math.floor(o.len / 60) + ':' + String(Math.round(o.len % 60)).padStart(2, '0') : ''; len.classList.remove('bad'); }
     $('#setLenNote').textContent = 'Timeline length: type minutes and seconds, such as 1:30, or leave it empty. The Sequence Viewer opens fitted to your footage, and the minus button zooms out to the full length. The export is always as long as the footage.' + (o.len && o.len < total ? ' Your footage is longer than this now, so all of it is shown.' : '');
     const empty = clips.filter(c => !clipVideo(c) && !stillOf(c)).length, none = !clips.length || empty === clips.length;
-    if (!exporting) $('#setExport').textContent = none ? 'There is nothing to export yet.' : `The sequence is ${formatMinSec(total)} long, about ${show(mb(total))} MB.` + (empty ? ` ${empty} shot${empty === 1 ? '' : 's'} without a picture will be black.` : '');
+    if (!exporting) $('#setExport').textContent = none ? 'There is nothing to export yet.' : `The sequence is ${formatMinSec(total)} long, about ${show(mb(total))} MB.` + (empty ? ` ${empty} shot${empty === 1 ? '' : 's'} without a picture will be black.` : '') + ((n) => n ? ` ${n} disabled shot${n === 1 ? ' is' : 's are'} left out.` : '')(p.shots.filter(x => x.off).length);
     $('#setGo').disabled = !exporting && none; $('#setGo').textContent = exporting && exporting.all ? 'Stop' : 'Export video'; $('#setOwn').disabled = !!exporting;
     $('#exportBar').style.display = exporting && exporting.all ? 'block' : 'none';
   }
@@ -3896,15 +3934,15 @@
   async function exportStoryboardPDF(){
     const proj = currentProject();
     if (!proj || !window.jspdf) return;
-    const btn = $('#exportStoryboardBtn');
+    const btn = $('#exportStoryboardBtn'); toast('Building the storyboard PDF…');
     const originalLabel = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Building PDF…';
+    btn.disabled = true;
 
     const boards = [];
-    proj.shots.forEach(shot => {
+    proj.shots.filter(x => !x.off).forEach(shot => {
       const firstCV = currentVersion(shot);
       boards.push({
-        shotName: shot.name, label: 'First frame',
+        shotName: shot.name, label: EndWord[slotEnd(shot, false)],
         bg: mediaBgFor(shot, firstCV),
         desc: shot.animationDirection || shot.prompt || ''
       });
@@ -3919,8 +3957,8 @@
           finalBg = `url(${shot.inputMedia.finalPoster})`;
         }
         if (finalBg) {
-          boards.push({
-            shotName: shot.name, label: 'Final frame',
+          boards.splice(boards.length - (shot.isFinal ? 1 : 0), 0, {
+            shotName: shot.name, label: EndWord[slotEnd(shot, true)],
             bg: finalBg,
             desc: shot.animationDirection || shot.finalFramePrompt || shot.prompt || ''
           });
@@ -3974,6 +4012,11 @@
     btn.disabled = false; btn.textContent = originalLabel;
   }
   $('#exportStoryboardBtn').addEventListener('click', exportStoryboardPDF);
+  $('#exportBtn').addEventListener('click', (e) => {
+    e.stopPropagation(); closeOverflowMenu(); const m = $('#exportMenu'), r = $('#exportBtn').getBoundingClientRect(); if (m.style.display === 'block') { m.style.display = 'none'; return; }
+    m.style.display = 'block'; m.style.left = Math.max(8, r.right - m.offsetWidth) + 'px'; m.style.top = (r.bottom + 6 + m.offsetHeight > innerHeight - 8 ? r.top - 6 - m.offsetHeight : r.bottom + 6) + 'px';
+  });
+  document.addEventListener('click', () => { $('#exportMenu').style.display = 'none'; }); window.addEventListener('resize', () => { $('#exportMenu').style.display = 'none'; });
 
   function addShot(){
     const proj = currentProject();
@@ -3993,16 +4036,20 @@
   const inImageWork = () => document.body.classList.contains('image-work');
   function copyShot(shot){
     const c = Object.assign({}, shot); Object.keys(c).forEach(k => { if (k[0] === '_') delete c[k]; });
-    return Object.assign(c, {versions: shot.versions.map(v => Object.assign({}, v)), finalVersions: (shot.finalVersions || []).map(v => Object.assign({}, v)), inputMedia: shot.inputMedia && Object.assign({}, shot.inputMedia), finalInputMedia: shot.finalInputMedia && Object.assign({}, shot.finalInputMedia), assets: (shot.assets || []).slice(), assetUse: Object.assign({}, shot.assetUse)});
+    return Object.assign(c, {versions: shot.versions.map(v => Object.assign({}, v)), finalVersions: (shot.finalVersions || []).map(v => Object.assign({}, v)), inputMedia: shot.inputMedia && Object.assign({}, shot.inputMedia), finalInputMedia: shot.finalInputMedia && Object.assign({}, shot.finalInputMedia), fin: shot.fin && Object.assign({}, shot.fin, {assets: (shot.fin.assets || []).slice(), assetUse: Object.assign({}, shot.fin.assetUse)}), assets: (shot.assets || []).slice(), assetUse: Object.assign({}, shot.assetUse)});
   }
   function pieceName(p, name){ const base = name.replace(/ [B-Z]$/, ''); for (const l of 'BCDEFGHIJKLMNOPQRSTUVWXYZ') if (!p.shots.some(x => x.name === base + ' ' + l)) return base + ' ' + l; return base + ' copy'; }
   function cutAtPlayhead(){
     const p = currentProject(); if (!p || inImageWork()) return; pauseSeqPlayback(); pauseVPlayback();
     let shot = getActive(), t; const own = lastViewer === 'shot' && !isViewingFinal(shot) && !$('#playBtn').disabled;
     if (own) t = vElapsed - (currentVersion(shot) ? 0 : inPointFor(shot));
-    else { const {clips} = sequenceInfo(), c = clipAtTime(clips, seqElapsed); shot = c.shot; t = seqElapsed - c.start; }
+    else { const {clips} = sequenceInfo(), c = clipAtTime(clips, seqElapsed); if (!c) return; shot = c.shot; t = seqElapsed - c.start; }
     const dur = clipHoldDuration(shot);
     if (t < .1 || t > dur - .1) { toast('Put the playhead where you want the cut first: drag the line under the ' + (own ? 'Shot' : 'Sequence') + ' Viewer to a spot inside a shot.'); return; }
+    cutShot(shot, t);
+  }
+  function cutShot(shot, t){
+    const p = currentProject(), dur = clipHoldDuration(shot);
     t = tidy(t); const rest = tidy(dur - t), b = Object.assign(copyShot(shot), {id: ++p.shotCounter, name: pieceName(p, shot.name), pending: [], status: 'draft', progress: 0, viewingFrame: 'first'}), f = footage(shot), cv = currentVersion(shot);
     [shot, b].forEach(x => { [currentVersion(x), x.inputMedia].forEach(o => { if (o) delete o._range; }); });
     if (f) { footage(b).set(tidy(f.at + t), rest); f.set(tidy(f.at), t); }
@@ -4011,7 +4058,52 @@
     p.shots.splice(p.shots.indexOf(shot) + 1, 0, b); selectShot(b.id); refreshStill(b); if (f && !cv) refreshFinalPoster(shot);
     toast(shot.name + ' is cut at ' + secs1(t) + '. The second piece, ' + b.name + ', is selected. Press Delete to remove it, or click the first piece and delete that.');
   }
-  $('#cutBtn').addEventListener('click', cutAtPlayhead);
+  // The cut tool: a line follows the pointer over a shot, the Sequence Viewer shows the frame there, and a click cuts. It stays on for the next cut.
+  let cutDown = null, skim = 0;
+  function setCutting(on){
+    if (on && (!currentProject() || inImageWork())) return; cutting = on; $('#shotsStrip').classList.toggle('cutting', on); $('#cutBtn').classList.toggle('active', on); $('#cutBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); hideCutLine();
+    if (on) { closeOverflowMenu(); pauseSeqPlayback(); pauseVPlayback(); }
+  }
+  function showCutLine(chip, x, word){
+    const r = chip.getBoundingClientRect(), l = $('#cutLine'), end = $('.strip-end').getBoundingClientRect().left; l.classList.toggle('bare', x == null);
+    l.style.display = x != null && x > end ? 'none' : 'block'; l.style.left = Math.round(x == null ? r.right : x - 1) + 'px'; l.style.top = r.top - 4 + 'px'; l.style.height = r.height + 8 + 'px'; l.firstElementChild.textContent = word;
+  }
+  function hideCutLine(){ $('#cutLine').style.display = 'none'; cancelAnimationFrame(skim); }
+  // Where in the shot the pointer is, on a whole frame of the project.
+  function cutSpot(chip, x){
+    const shot = currentProject().shots.find(s => String(s.id) === chip.dataset.shotId); if (!shot) return null;
+    const r = chip.getBoundingClientRect(), dur = clipHoldDuration(shot), fps = outOf(currentProject()).fps, k = Math.max(0, Math.min(1, (x - r.left) / r.width));
+    const t = dur < .25 ? dur / 2 : Math.max(.1, Math.min(dur - .1, Math.round(k * dur * fps) / fps)); return {shot, t, dur, x: r.left + r.width * t / dur};
+  }
+  function followCut(e){
+    const chip = e.target.closest && e.target.closest('.shot-chip') || (cutDown && cutDown.chip.isConnected && cutDown.chip); if (!chip) { hideCutLine(); return; }
+    const at = cutSpot(chip, e.clientX); if (!at) return;
+    showCutLine(chip, at.x, at.dur < .25 ? 'Too short to cut' : secs1(at.t) + ' of ' + secs1(at.dur));
+    cancelAnimationFrame(skim); skim = requestAnimationFrame(() => { const c = sequenceInfo().clips.find(c => c.shot === at.shot); if (cutting && c) seqTo(c.start + at.t); });
+  }
+  { const strip = $('#shotsStrip'), stop = (e) => { e.stopPropagation(); e.preventDefault(); };
+    strip.addEventListener('pointermove', (e) => { if (cutting) followCut(e); });
+    strip.addEventListener('pointerleave', () => { if (cutting && !cutDown) hideCutLine(); });
+    strip.addEventListener('scroll', () => { if (cutting) hideCutLine(); });
+    strip.addEventListener('pointerdown', (e) => { const chip = cutting && e.button === 0 && e.target.closest('.shot-chip'); if (!chip) return; stop(e); cutDown = {chip, id: e.pointerId}; followCut(e); }, true);
+    strip.addEventListener('click', (e) => { if (cutting && e.target.closest('.shot-chip')) stop(e); }, true);
+    strip.addEventListener('dragstart', (e) => { if (cutting) stop(e); }, true);
+    document.addEventListener('pointercancel', () => { cutDown = null; });
+    document.addEventListener('pointerup', (e) => {
+      const d = cutDown; if (!d || d.id !== e.pointerId) return; cutDown = null; if (!cutting) return;
+      const chip = d.chip.isConnected ? d.chip : strip.querySelector('.shot-chip[data-shot-id="' + d.chip.dataset.shotId + '"]'), r = chip && chip.getBoundingClientRect();
+      if (!chip || e.clientY < r.top - 30 || e.clientY > r.bottom + 30) { hideCutLine(); return; } // let go away from the shot: no cut
+      const at = cutSpot(chip, e.clientX); hideCutLine();
+      if (at.dur < .25) { toast(at.shot.name + ' is too short to cut.'); return; }
+      cutShot(at.shot, at.t);
+    });
+  }
+  $('#cutBtn').addEventListener('click', () => setCutting(!cutting));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cutting) { e.stopImmediatePropagation(); setCutting(false); } }, true);
+  function scaleShots(way){ const i = SHOT_PX.indexOf(shotPx), n = SHOT_PX[i + way]; if (!n) return; shotPx = n; keep('dragonStudioShotPx', String(n)); renderShotsStrip(); showScale(); inView(); }
+  function showScale(){ $('#shotsOut').disabled = shotPx === SHOT_PX[0]; $('#shotsIn').disabled = shotPx === SHOT_PX[SHOT_PX.length - 1]; }
+  { const was = Number(keep('dragonStudioShotPx')); if (SHOT_PX.includes(was)) shotPx = was; showScale(); }
+  $('#shotsOut').addEventListener('click', () => scaleShots(-1)); $('#shotsIn').addEventListener('click', () => scaleShots(1));
   // ===== Undo: the last 10 steps of the open project =====
   // A step is noted after a click, a drag or a finished field, whenever the project differs from before. New images and videos are never undone: they join every step.
   const MAC = /Mac|iP(hone|ad)/.test(navigator.platform), UNDO_KEYS = MAC ? '⌘Z' : 'Ctrl+Z', NOT_A_STEP = new Set(['gradient', 'videoUrl', 'poster', 'finalPoster', 'path', 'pending', 'cover', 'status', 'progress', 'viewingFrame', 'activeShotId', 'resultUrl']);
@@ -4091,7 +4183,8 @@
     else if (e.key === 'Home') { e.preventDefault(); if (onShotSide()) shotTo(0); else seqTo(0); }
     else if ((k === 'i' || k === 'o' || k === 'x') && !editing) setRange(onShotSide() ? 'shot' : 'seq', {i: 'a', o: 'b'}[k]);
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (e.repeat) return; if (editing) dropMark(); else { deleteKey(); noteStep(); } }
-    else if (k === 'c' && !e.repeat && !editing && !document.querySelector('.pane.full.source-pane')) { cutAtPlayhead(); noteStep(); }
+    else if (k === 'c' && !e.repeat && !editing && !document.querySelector('.pane.full')) { if (e.shiftKey) { cutAtPlayhead(); noteStep(); } else setCutting(!cutting); }
+    else if (k === 'v' && cutting) setCutting(false);
   });
   document.addEventListener('keyup', (e) => { if (e.key === ' ' && !tabbed && !typingIn(e.target)) e.preventDefault(); }); // no second press of the button that was clicked last
 
@@ -4186,8 +4279,8 @@
       const op = new Option(m.name + (m.off ? ' · not available' : ' · ' + usd(lo) + (hi > lo ? ' to ' + usd(hi) : '') + ' a second'), m.id, false, m === pick.m); op.disabled = !!m.off; sel.append(op);
     });
     Object.entries(pick.m.q).forEach(([k, x]) => qs.append(new Option(k + ' · ' + usd(x.rate) + '/s', k, false, k === pick.q)));
-    const ends = shot.useFinalFrame && lockedPicture(shot, true), can = kit.video.filter(m => m.last && !m.off).map(m => m.name);
-    $('#vidNote').textContent = ends && !pick.m.last ? pick.m.name + ' can’t end on your final frame, so it will be left out.' + (can.length ? ' ' + can.join(' and ') + ' can.' : '') : pick.m.note;
+    const ends = shot.isFinal ? firstPicture(shot) : shot.useFinalFrame && lockedPicture(shot, true), starts = !shot.isFinal || (shot.useFinalFrame && lockedPicture(shot, true)), can = kit.video.filter(m => m.last && !m.off).map(m => m.name);
+    $('#vidNote').textContent = ends && !pick.m.last ? pick.m.name + (starts ? ' can’t end on your final frame, so it will be left out.' : ' can’t make a video that ends on this image.') + (can.length ? ' ' + can.join(' and ') + ' can.' : '') : pick.m.note;
     const made = madeSize(pick, shot.aspect); $('#vidSizeNote').textContent = 'Made at about ' + by(made) + ', ' + fitWords(made, p) + '.';
   }
   function pickVideo(model, q){ const shot = getActive(), p = currentProject(); shot.video = p.video = {model, q}; renderVideoPick(); renderDurSelect(); }
@@ -4210,11 +4303,11 @@
   }
 
   function renderCamSelect(){
-    const shot = getActive();
+    const shot = here();
     $('#camSelect').innerHTML = CAMERA_ANGLES.map(cam => `<option value="${cam}" ${shot.camera === cam ? 'selected' : ''}>${cam}</option>`).join('');
   }
   function renderMoveSelect(){
-    const mv = getActive().cameraMovement || '';
+    const mv = here().cameraMovement || '';
     $('#moveSelect').innerHTML = [''].concat(CAMERA_MOVEMENTS).map(m => `<option value="${m}" ${mv === m ? 'selected' : ''}>${m || '--'}</option>`).join('');
   }
 
@@ -4272,7 +4365,7 @@
     frame.classList.toggle('generating', shot.status === 'generating');
 
     const total = sourceViewTotal(shot, cv);
-    $('#hudName').textContent = shot.name + (shot.useFinalFrame ? (viewingFinal ? ' · FINAL' : ' · FIRST') : '');
+    $('#hudName').textContent = shot.name + (shot.useFinalFrame || shot.isFinal ? ' · ' + slotEnd(shot, viewingFinal).toUpperCase() : '');
     $('#hudAr').textContent = cv ? cv.aspect : shot.aspect;
     $('#hudTc').textContent = (cv && cv.mode === 'video') ? formatTc(vElapsed) + ' / ' + formatTc(cv.duration)
       : showingVideoRef ? formatTc(vElapsed) + ' / ' + formatTc(total)
@@ -4327,14 +4420,15 @@
   function renderPromptCol(){
     const shot = getActive();
     $('#promptInput').value = shot.prompt;
-    $('#negInput').value = shot.negative;
+    $('#negInput').value = here().negative || '';
     $('#charCount').textContent = shot.prompt.length;
 
-    $('#finalFrameToggle').checked = shot.useFinalFrame; renderIsFinal();
-    $('#finalFrameSection').style.display = shot.useFinalFrame ? 'block' : 'none';
-    $('#promptLabel').textContent = shot.useFinalFrame ? 'First frame prompt' : 'Describe the shot';
+    const second = isViewingFinal(shot), both = shot.useFinalFrame, tabs = $('#endTabs'); $('#finalFrameToggle').checked = both; renderIsFinal();
+    $('#finalFrameSection').style.display = second ? 'block' : 'none'; $('#mainFrameSection').style.display = second ? 'none' : 'block';
+    $('#promptLabel').textContent = both || shot.isFinal ? EndWord[slotEnd(shot, false)] + ' prompt' : 'Describe the shot'; $('#finalPromptLabel').textContent = EndWord[slotEnd(shot, true)] + ' prompt';
+    tabs.style.display = both ? 'flex' : 'none'; tabs.textContent = '';
+    if (both) (shot.isFinal ? [true, false] : [false, true]).forEach(x => { const t = document.createElement('button'), i = document.createElement('i'); i.style.backgroundImage = frameBg(shot, x); t.append(i, EndWord[slotEnd(shot, x)]); t.setAttribute('aria-pressed', x === second ? 'true' : 'false'); t.addEventListener('click', () => showSlot(shot, x)); tabs.append(t); });
 
-    $('#samePhotocraftCheck').checked = shot.samePhotocraft;
     const finalInput = $('#finalPromptInput');
     finalInput.value = shot.finalFramePrompt;
     $('#finalCharCount').textContent = finalInput.value.length;
@@ -4342,7 +4436,7 @@
     renderAnimationSection(); renderLock(); renderRead();
   }
   function renderLock(){
-    const shot = getActive(), pic = lockedPicture(shot, isViewingFinal(shot));
+    const shot = here(), pic = lockedPicture(shot, isViewingFinal(shot));
     ['#lockBtn', '#lockFinalBtn'].forEach(k => $(k).setAttribute('aria-pressed', shot.lock ? 'true' : 'false'));
     $('#lockNote').textContent = !shot.lock ? '' : pic ? 'Locked. Describe only what should change: the next image is an edited copy of the one on screen, saved as a new version.' : 'Locked, but this shot has no image to change yet.';
     $('#generateImageBtn').lastElementChild.textContent = shot.lock ? 'Change Image' : 'Generate Image';
@@ -4353,7 +4447,7 @@
     }
   }
   ['#lockBtn', '#lockFinalBtn'].forEach(k => $(k).addEventListener('click', () => {
-    const shot = getActive();
+    const shot = here();
     if (!shot.lock && !lockedPicture(shot, isViewingFinal(shot))) { toast('Make or upload an image first, then lock it to change it.'); return; }
     shot.lock = !shot.lock; renderLock();
   }));
@@ -4365,11 +4459,11 @@
       b.style.display = SA ? '' : 'none'; b.disabled = !!shot._reading || !lockedPicture(shot, final); b.lastElementChild.textContent = shot._reading === (final ? 'final' : 'first') ? 'Reading the image…' : 'Write prompt from image';
       if (!was) return;
       n.append('Written from the image. Change any words and generate: the lock, asset pictures and storyboard are off for this shot, so nothing holds it back. ');
-      const u = document.createElement('button'); u.textContent = 'Undo'; u.addEventListener('click', () => { Object.assign(shot, was.keep); delete shot._before; renderAll(); }); n.append(u);
+      const u = document.createElement('button'); u.textContent = 'Undo'; u.addEventListener('click', () => { Object.assign(slotOf(shot, final), was.keep); delete shot._before; renderAll(); }); n.append(u);
     });
   }
   async function readImage(final){
-    const shot = getActive(), p = currentProject(), pic = lockedPicture(shot, final); if (!pic || shot._reading) return;
+    const shot = slotOf(getActive(), final), p = currentProject(), pic = lockedPicture(shot, final); if (!pic || shot._reading) return;
     shot._reading = final ? 'final' : 'first'; renderRead();
     const key = final ? 'finalFramePrompt' : 'prompt';
     try {
@@ -4386,14 +4480,14 @@
   function renderMasterBar(){
     const shot = getActive();
     const cv = frameCV(shot);
-    $('#masterShotName').textContent = shot.name + (shot.useFinalFrame ? (isViewingFinal(shot) ? ' · Final frame' : ' · First frame') : '');
+    $('#masterShotName').textContent = shot.name + (shot.useFinalFrame || shot.isFinal ? ' · ' + EndWord[slotEnd(shot, isViewingFinal(shot))] : '');
     const statusEl = $('#masterStatus');
     if (shot.status === 'generating') {
       statusEl.textContent = `Rendering ${shot.mode} — ${Math.round(shot.progress)}%`;
       statusEl.classList.add('rendering');
     } else if (cv) {
       const idx = frameActiveIndex(shot), total = frameVersions(shot).length;
-      statusEl.textContent = `V${idx + 1}/${total} · ${cv.mode === 'video' ? 'Video' : 'Image'} · ${shot.camera}${lookById(shot.look) ? ' · ' + lookById(shot.look).name : ''}`;
+      statusEl.textContent = `V${idx + 1}/${total} · ${cv.mode === 'video' ? 'Video' : 'Image'} · ${here().camera}${lookById(here().look) ? ' · ' + lookById(here().look).name : ''}`;
       statusEl.classList.remove('rendering');
     } else {
       statusEl.textContent = 'Draft — not yet generated';
@@ -4405,10 +4499,10 @@
     const shot = getActive();
     const imgBtn = $('#generateImageBtn'), vidBtn = $('#generateVideoBtn');
     const isGen = shot.status === 'generating';
-    const hasFirstFrame = !!currentVersion(shot) || !!shot.inputMedia;
+    const hasFirstFrame = !!currentVersion(shot) || !!shot.inputMedia || (shot.useFinalFrame && !!lockedPicture(shot, true));
     imgBtn.disabled = isGen; vidBtn.disabled = isGen || !hasFirstFrame;
     vidBtn.classList.toggle('locked', !hasFirstFrame);
-    vidBtn.title = hasFirstFrame ? '' : 'Generate or upload a first frame image before generating video';
+    vidBtn.title = hasFirstFrame ? '' : 'Generate or upload an image for this shot before generating video';
     imgBtn.classList.toggle('working', isGen && shot.mode === 'image');
     vidBtn.classList.toggle('working', isGen && shot.mode === 'video');
     imgBtn.querySelector('.gen-fill').style.width = (isGen && shot.mode === 'image') ? shot.progress + '%' : '0%';
@@ -4431,34 +4525,26 @@
     getActive().prompt = e.target.value;
     $('#charCount').textContent = e.target.value.length;
   });
-  $('#negInput').addEventListener('input', (e) => { getActive().negative = e.target.value; });
+  $('#negInput').addEventListener('input', (e) => { here().negative = e.target.value; });
   $('#negToggle').addEventListener('click', () => { $('#negToggle').classList.toggle('open'); $('#negWrap').classList.toggle('open'); });
 
-  // Whether the image on screen is where the shot ends. Turning it moves that image, with its prompt, to the other side.
+  // Two separate switches. "Is final frame" says that the shot's own image is where it ends. "Generate final frame" adds a second image to the shot.
   function renderIsFinal(){
-    const shot = getActive(), t = $('#isFinalToggle'), cv = frameCV(shot), up = !cv && frameInputMedia(shot), film = (cv && cv.mode === 'video') || (up && up.type === 'video');
-    t.checked = isViewingFinal(shot); t.disabled = !!film;
-    $('#isFinalSwitch').title = film ? 'A video is on screen. Step back to the image that should be the final frame.' : t.checked ? 'Turn off to make this image the first frame' : 'Turn on to make the image on screen the final frame of the shot instead of the first';
+    const shot = getActive(), t = $('#isFinalToggle'); t.checked = !!shot.isFinal;
+    $('#isFinalSwitch').title = t.checked ? 'This shot’s image is where it ends. Turn off to make it the first frame.' : 'Turn on to make this shot’s image its final frame instead of its first';
+    $('#finalFrameWord').textContent = 'Generate ' + slotEnd(shot, true) + ' frame';
   }
-  function moveFrame(shot, toFinal){
-    const F = {list: 'finalVersions', at: 'finalActiveVersion', media: 'finalInputMedia', prompt: 'finalFramePrompt'}, N = {list: 'versions', at: 'activeVersion', media: 'inputMedia', prompt: 'prompt'};
-    const a = toFinal ? N : F, b = toFinal ? F : N, i = shot[a.at], v = shot[a.list][i], words = (v && v.snapshot && v.snapshot.prompt) || shot[a.prompt];
-    if (v) {
-      shot[a.list].splice(i, 1); shot[a.at] = shot[a.list].length ? Math.max(0, i - 1) : -1;
-      shot[b.list].push(v); shot[b.at] = shot[b.list].length - 1;
-      const next = shot[a.list][shot[a.at]]; if (next && next.snapshot && next.snapshot.prompt) shot[a.prompt] = next.snapshot.prompt;
-    } else if (shot[a.media]) { const old = shot[b.media]; shot[b.media] = shot[a.media]; shot[a.media] = old; shot[b.at] = -1; }
-    if (words && (v || !shot[b.prompt])) shot[b.prompt] = words;
-    if (toFinal) shot.useFinalFrame = true; else if (!shot.finalVersions.length && !shot.finalInputMedia) shot.useFinalFrame = false;
-    shot.viewingFrame = toFinal ? 'final' : 'first';
-    return !!(v || shot[b.media]);
-  }
+  function showSlot(shot, second){ shot.viewingFrame = second ? 'final' : 'first'; selectShot(shot.id); }
   $('#isFinalToggle').addEventListener('change', (e) => {
-    const shot = getActive(), on = e.target.checked, had = moveFrame(shot, on); resetViewerPlayback(); renderAll(); autoSave(currentProject());
-    toast(on ? (had ? 'This image is now the final frame.' : 'The next image you make or upload will be the final frame.') + (currentVersion(shot) || shot.inputMedia ? '' : ' A video also needs a first frame: press the left small picture on the shot to make one.') : had ? 'This image is now the first frame.' : 'The next image you make will be the first frame.');
+    const shot = getActive(); shot.isFinal = e.target.checked; renderAll(); autoSave(currentProject());
+    toast(shot.isFinal ? 'This shot’s image is now its final frame. A video will end on it.' : 'This shot’s image is now its first frame. A video will start from it.');
   });
-  $('#finalFrameToggle').addEventListener('change', (e) => { getActive().useFinalFrame = e.target.checked; renderAll(); });
-  $('#samePhotocraftCheck').addEventListener('change', (e) => { getActive().samePhotocraft = e.target.checked; renderPromptCol(); });
+  $('#finalFrameToggle').addEventListener('change', (e) => {
+    const shot = getActive(), on = e.target.checked; shot.useFinalFrame = on;
+    if (on) { if (!shot.fin) shot.fin = newFin(shot); if (!shot.finalFramePrompt) shot.finalFramePrompt = shot.prompt; }
+    showSlot(shot, on);
+    if (on && !shot.finalVersions.length && !shot.finalInputMedia) toast('The ' + slotEnd(shot, true) + ' frame has its own prompt and presets, copied from your ' + slotEnd(shot, false) + ' frame. Change them and press Generate Image.');
+  });
   $('#finalPromptInput').addEventListener('input', (e) => {
     getActive().finalFramePrompt = e.target.value;
     $('#finalCharCount').textContent = e.target.value.length;
@@ -4479,7 +4565,6 @@
   $('#enrichPromptBtn').addEventListener('click', () => {
     const shot = getActive();
     shot.prompt = enrichText(shot.prompt);
-    if (shot.samePhotocraft) shot.finalFramePrompt = shot.prompt;
     renderPromptCol();
   });
   $('#enrichFinalPromptBtn').addEventListener('click', () => {
@@ -4514,8 +4599,8 @@
     renderAll();
   });
   $('#durSelect').addEventListener('change', (e) => { getActive().duration = Number(e.target.value); renderAll(); });
-  $('#camSelect').addEventListener('change', (e) => { getActive().camera = e.target.value; renderAll(); });
-  $('#moveSelect').addEventListener('change', (e) => { getActive().cameraMovement = e.target.value; });
+  $('#camSelect').addEventListener('change', (e) => { here().camera = e.target.value; renderAll(); });
+  $('#moveSelect').addEventListener('change', (e) => { here().cameraMovement = e.target.value; });
 
   $('#titleSafeBtn').addEventListener('click', () => { const shot = getActive(); shot.titleSafe = !shot.titleSafe; renderTitleSafe(); });
 
@@ -4648,12 +4733,12 @@
     return uri && {uri, path: cv && cv.mode === 'image' && cv.remote ? cv.remote.path : null};
   }
   // The first frame already shows the scene, so motion comes first and the description is shortened where a model takes few words.
-  function buildVideoPrompt(shot, m){
+  function buildVideoPrompt(shot, m, onlyEnd){
     const dot = (x) => (x || '').trim().replace(/([\w)])$/, '$1.');
     const who = (shot.assets || []).map(exprById).filter(a => a && a.kind !== 'environment').map(a => a.name);
     const head = [shot.animationDirection && 'Motion: ' + dot(shot.animationDirection)].filter(Boolean);
     let tail = [shot.cameraMovement && 'Camera: ' + (shot.cameraMovement === 'Locked' ? 'locked off, no camera movement' : shot.cameraMovement) + '.', who.length && 'In the frame: ' + who.join(', ') + '.',
-      'Keep the art style, characters, colours and light of the first frame throughout.', refWords(shot, 'video'), shot.negative && 'Avoid: ' + shot.negative.trim()].filter(Boolean);
+      onlyEnd ? 'The video ends exactly on the given picture. Keep its art style, characters, colours and light throughout.' : 'Keep the art style, characters, colours and light of the first frame throughout.', refWords(shot, 'video'), shot.negative && 'Avoid: ' + shot.negative.trim()].filter(Boolean);
     let scene = dot(shot.prompt), cut = false; const room = m.words - head.concat(tail).join(' ').length - 2;
     if (scene.length > room) {
       cut = true; scene = scene.slice(0, Math.max(0, room)); const end = Math.max(scene.lastIndexOf('. '), scene.lastIndexOf('.\n'));
@@ -4725,7 +4810,7 @@
       const got = new Set(jobs.map(j => j.id).concat(p.shots.flatMap(sh => sh.versions.concat(sh.finalVersions || []).map(v => v.remote && v.remote.jobId))));
       (await studio({action:'jobs', project:p.cloudId})).jobs.forEach(j => {
         const sh = p.shots.find(x => String(x.id) === j.shot); if (!sh || got.has(j.id)) return;
-        jobs.push({id:j.id, shot:sh.id, mode:j.kind, final:!!j.final, prompt:j.prompt, aspect:j.aspect, duration:j.seconds || sh.duration, snapshot:j.settings || snapshotOf(sh, j.final ? sh.finalFramePrompt : sh.prompt)});
+        jobs.push({id:j.id, shot:sh.id, mode:j.kind, final:!!j.final, prompt:j.prompt, aspect:j.aspect, duration:j.seconds || sh.duration, snapshot:j.settings || snapshotOf(slotOf(sh, j.final), j.final ? sh.finalFramePrompt : sh.prompt)});
       });
     } catch (e) {}
     jobs.forEach(async job => {
@@ -4745,12 +4830,13 @@
     if (shot.status === 'generating') return;
     const targetFinal = mode === 'image' && isViewingFinal(shot);
     await coversReady; await pubReady; if (shot.board) await boardsReady;
-    if (mode === 'image' && shot.lock && !lockedPicture(shot, targetFinal)) { toast('There is no image to change yet. Turn the lock off, or make an image first.'); return; }
-    const isVideo = mode === 'video', pick = isVideo && SA ? videoPick(shot) : null, first = pick && firstPicture(shot);
+    if (mode === 'image' && slotOf(shot, targetFinal).lock && !lockedPicture(shot, targetFinal)) { toast('There is no image to change yet. Turn the lock off, or make an image first.'); return; }
+    const isVideo = mode === 'video', pick = isVideo && SA ? videoPick(shot) : null, main = pick && firstPicture(shot), other = pick && shot.useFinalFrame ? lockedPicture(shot, true) : null;
+    const first = shot.isFinal ? other && {uri: other} : main, end = shot.isFinal ? main && main.uri : other, last = pick && pick.m.last ? end : null;
     if (isVideo && SA && !pick) { toast(kitWhy ? 'The video models could not be loaded: ' + kitWhy : 'The video models are still loading. Try again in a moment.'); if (kitWhy) loadKit(); return; }
-    if (pick && !first) { toast('A video starts from an image. Make or upload one for this shot first.'); return; }
-    const last = pick && pick.m.last && shot.useFinalFrame ? lockedPicture(shot, true) : null;
-    const made = pick && buildVideoPrompt(shot, pick.m), prompt = made ? made.prompt : buildShotPrompt(shot, mode, targetFinal), refs = SA ? refList(shot, mode, targetFinal) : [];
+    if (pick && !first && end && !last) { const can = kit.video.filter(m => m.last && !m.off).map(m => m.name); toast(pick.m.name + ' can only start from an image, and this one is the final frame. ' + (can.length ? 'Choose ' + can.join(' or ') + ' under Video model, make' : 'Make') + ' a first frame too, or turn off “Is final frame”.', null, null, true); return; }
+    if (pick && !first && !last) { toast('A video starts from an image. Make or upload one for this shot first.'); return; }
+    const made = pick && buildVideoPrompt(shot, pick.m, !first), prompt = made ? made.prompt : buildShotPrompt(slotOf(shot, targetFinal), mode, targetFinal), refs = SA ? refList(slotOf(shot, targetFinal), mode, targetFinal) : [];
     const pictures = () => Promise.all(refs.map(async (a, i) => ({uri: await smallJpeg(a.pic ? await pubPicture(a.pic) : a.uri, a.base ? 1600 : 1280), tag: 'ref' + (i + 1)})));
     if (!buildShotPrompt({prompt: shot.prompt, finalFramePrompt: shot.finalFramePrompt, samePhotocraft: shot.samePhotocraft, animationDirection: shot.animationDirection}, mode, targetFinal)) { toast('Write a prompt for this shot first.'); return; }
     const tool = isVideo ? 'creative_generate_video' : 'creative_generate_image';
@@ -4762,18 +4848,18 @@
       if (isVideo && SA) {
         quote = await studio({action:'video_quote', model: pick.m.id, quality: pick.q, prompt, aspect_ratio: shot.aspect, settings: settingsOf(shot, shot.prompt), duration_secs: shot.duration, project: p.cloudId, shot: shot.id});
         const size = madeSize(pick, shot.aspect), n = quote.seconds;
-        about = ` ${pick.m.name}, ${pick.q}, ${n} seconds. It starts from ${isViewingFinal(shot) ? 'the first frame' : 'the image on screen'}${last ? ' and ends on your final frame' : ''}${!last && shot.useFinalFrame && lockedPicture(shot, true) ? ' (this model can’t use your final frame)' : ''}, and comes out at about ${by(size)}, ${fitWords(size, p)}.` + (n > shot.duration ? ` ${n} seconds is the shortest it makes.` : n < shot.duration ? ` ${n} seconds is the longest it makes.` : '') + (made.cut ? ' Your scene description was shortened to fit this model.' : '');
+        about = ` ${pick.m.name}, ${pick.q}, ${n} seconds. It ${first ? 'starts from ' + (shot.isFinal || isViewingFinal(shot) ? 'the first frame' : 'the image on screen') + (last ? ' and ends on your final frame' : '') : 'ends on your final frame'}${!last && end ? ' (this model can’t use your final frame)' : ''}, and comes out at about ${by(size)}, ${fitWords(size, p)}.` + (n > shot.duration ? ` ${n} seconds is the shortest it makes.` : n < shot.duration ? ` ${n} seconds is the longest it makes.` : '') + (made.cut ? ' Your scene description was shortened to fit this model.' : '');
       } else if (isVideo) {
         const est = await elCall(tool, Object.assign({estimate_only: true}, input)), cost = est ? collectNumber(est, /credit|cost/i) : null;
         toast('Making the video' + (cost !== null ? ' for about ' + cost + ' credits' : '') + '.');
       }
-      const snapshot = snapshotOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt);
+      const snapshot = snapshotOf(slotOf(shot, targetFinal), targetFinal ? shot.finalFramePrompt : shot.prompt);
       showBusy(p, shot, mode);
       if (SA) {
-        const start = await studio(isVideo ? {action:'video', quote_id: quote.id, first: await smallJpeg(first.uri, 1920), last: last ? await smallJpeg(last, 1920) : undefined, references: await pictures()} : {action:'image', references: await pictures(), settings: settingsOf(shot, targetFinal ? shot.finalFramePrompt : shot.prompt), prompt, aspect_ratio: shot.aspect, project: p.cloudId, shot: shot.id, final: targetFinal});
+        const start = await studio(isVideo ? {action:'video', quote_id: quote.id, first: first ? await smallJpeg(first.uri, 1920) : undefined, last: last ? await smallJpeg(last, 1920) : undefined, references: await pictures()} : {action:'image', references: await pictures(), settings: settingsOf(slotOf(shot, targetFinal), targetFinal ? shot.finalFramePrompt : shot.prompt), prompt, aspect_ratio: shot.aspect, project: p.cloudId, shot: shot.id, final: targetFinal});
         if (isVideo) toast((start.real ? `Video submitted. This shot costs ${costWords(start.credits)}.` : `Video submitted. This shot should cost ${costWords(quote.credits + (EXTRA[pick.m.id] || 0))}.`) + about);
         loadKit(); // the top bar shows what is left as soon as Runway has taken it
-        const job = {id: start.id, shot: shot.id, mode, final: targetFinal, prompt, aspect: shot.aspect, duration: (isVideo && start.seconds) || shot.duration, snapshot, from: (first && first.path) || undefined};
+        const job = {id: start.id, shot: shot.id, mode, final: targetFinal, prompt, aspect: shot.aspect, duration: (isVideo && start.seconds) || shot.duration, snapshot, from: (main && main.path) || undefined};
         (shot.pending = shot.pending || []).push(job); autoSave(p);
         await finishJob(p, job);
       } else {
@@ -4881,9 +4967,9 @@
       await coversReady; const refs = [{uri: await smallJpeg(t.uri, 1600), tag: 'ref1'}]; if (marks.length) refs.push({uri: await markedCopy(t.uri, marks), tag: 'ref2'});
       const words = ['Edit the picture @ref1. Make only the changes listed here.'].concat(marks.map((m, i) => `Change ${i + 1}, at ${whereIs(m)}: ${dot(m.t)}`)); if (all) words.push((marks.length ? 'For the whole picture: ' : '') + dot(all));
       if (marks.length) words.push('@ref2 is the same picture with numbered pink marks that only show where each change goes. Do not draw the marks, the numbers or any outline.');
-      for (const a of refsOf(shot).filter(a => a.kind === 'character' && a.sheet).slice(0, 4)) { refs.push({uri: await smallJpeg(a.sheet, 1280), tag: 'ref' + (refs.length + 1)}); words.push(`@ref${refs.length} is the character sheet of ${a.name}. Use it only for the design of ${a.name}, and never draw it as a sheet.`); }
+      for (const a of refsOf(slotOf(shot, final)).filter(a => a.kind === 'character' && a.sheet).slice(0, 4)) { refs.push({uri: await smallJpeg(a.sheet, 1280), tag: 'ref' + (refs.length + 1)}); words.push(`@ref${refs.length} is the character sheet of ${a.name}. Use it only for the design of ${a.name}, and never draw it as a sheet.`); }
       words.push('Keep everything else exactly as it is in @ref1: composition, framing, characters, poses, colours, light and art style. Give one single picture.');
-      const prompt = words.join(' '), aspect = t.cv ? t.cv.aspect : shot.aspect, snapshot = Object.assign(settingsOf(shot, final ? shot.finalFramePrompt : shot.prompt), {edit: {marks, all, from: (t.cv && t.cv.remote && (t.cv.remote.path || t.cv.remote.board)) || null}});
+      const prompt = words.join(' '), aspect = t.cv ? t.cv.aspect : shot.aspect, snapshot = Object.assign(settingsOf(slotOf(shot, final), final ? shot.finalFramePrompt : shot.prompt), {edit: {marks, all, from: (t.cv && t.cv.remote && (t.cv.remote.path || t.cv.remote.board)) || null}});
       showBusy(p, shot, 'image'); renderEditor();
       const start = await studio({action:'image', references: refs, settings: snapshot, prompt, aspect_ratio: aspect, project: p.cloudId, shot: shot.id, final}); loadKit();
       const job = {id: start.id, shot: shot.id, mode: 'image', final, prompt, aspect, duration: shot.duration, snapshot}; (shot.pending = shot.pending || []).push(job); autoSave(p);
@@ -4899,9 +4985,9 @@
   function settingsOf(shot, prompt){
     return {prompt, negative: shot.negative, look: shot.look || null, camera: shot.camera, cameraMovement: shot.cameraMovement, assets: (shot.assets || []).slice(), assetUse: Object.assign({}, shot.assetUse), animationDirection: shot.animationDirection, duration: shot.duration, board: shot.board || null, boardOff: !!shot.boardOff, video: shot.video || null};
   }
-  function restoreVersionSnapshot(shot, targetFinal, version){
+  function restoreVersionSnapshot(whole, targetFinal, version){
     if (!version || !version.snapshot) return;
-    const s = version.snapshot;
+    const s = version.snapshot, shot = slotOf(whole, targetFinal);
     if (targetFinal) { if (s.prompt !== undefined) shot.finalFramePrompt = s.prompt; }
     else { if (s.prompt !== undefined) shot.prompt = s.prompt; }
     if (s.negative !== undefined) shot.negative = s.negative;
@@ -4909,10 +4995,10 @@
     if (s.camera !== undefined) shot.camera = s.camera;
     if (s.cameraMovement !== undefined) shot.cameraMovement = s.cameraMovement;
     if (s.assets !== undefined) { shot.assets = s.assets.slice(); shot.assetUse = Object.assign({}, s.assetUse); }
-    if (s.animationDirection !== undefined) shot.animationDirection = s.animationDirection;
-    if (s.duration) shot.duration = s.duration;
+    if (!targetFinal && s.animationDirection !== undefined) shot.animationDirection = s.animationDirection;
+    if (!targetFinal && s.duration) shot.duration = s.duration;
     if (s.video && version.mode === 'video') shot.video = s.video;
-    if (s.board !== undefined) { shot.board = s.board; shot.boardOff = !!s.boardOff; }
+    if (!targetFinal && s.board !== undefined) { shot.board = s.board; shot.boardOff = !!s.boardOff; }
     shot.own = true;
   }
   $('#verUp').addEventListener('click', () => {
